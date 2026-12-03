@@ -115,6 +115,40 @@ namespace Remp.API.Controllers
             return NoContent();
         }
 
+        // get the agents assigned to a listing case
+        [Authorize(Roles = "Admin")]
+        [HttpGet("{listingCaseId}/agents")]
+        public ActionResult GetListingCaseAgents(int listingCaseId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCaseExists = _dbContext.ListingCases
+                .Any(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (!listingCaseExists)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var agents = _dbContext.Agents
+                .Where(a => a.ListingCases.Any(l => l.Id == listingCaseId))
+                .Select(a => new
+                {
+                    a.Id,
+                    a.AgentFirstName,
+                    a.AgentLastName,
+                    a.CompanyName,
+                    a.AvatarUrl,
+                    a.User.Email
+                })
+                .ToList();
+
+            return Ok(agents);
+        }
+
         // assign an agent to a listing case
         [Authorize(Roles = "Admin")]
         [HttpPost("{listingCaseId}/agents")]
