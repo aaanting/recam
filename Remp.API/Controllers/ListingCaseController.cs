@@ -5,6 +5,7 @@ using Remp.Models.Entities;
 using Remp.Service.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace Remp.API.Controllers
 {
@@ -112,6 +113,42 @@ namespace Remp.API.Controllers
             listingCase.IsDeleted = true;
             _dbContext.SaveChanges();
             return NoContent();
+        }
+
+        // assign an agent to a listing case
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{listingCaseId}/agents")]
+        public ActionResult AssignAgentToListingCase(int listingCaseId, [FromBody] AssignAgentDto assignAgentDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .Include(l => l.Agents)
+                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var agent = _dbContext.Agents.FirstOrDefault(a => a.Id == assignAgentDto.AgentId);
+            if (agent == null)
+            {
+                return NotFound("Agent not found");
+            }
+
+            if (listingCase.Agents.Any(a => a.Id == agent.Id))
+            {
+                return BadRequest("Agent is already assigned to this listing case");
+            }
+
+            listingCase.Agents.Add(agent);
+            _dbContext.SaveChanges();
+
+            return Ok("Agent assigned successfully");
         }
 
     }
