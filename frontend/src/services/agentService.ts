@@ -28,7 +28,12 @@ export async function getCompanyAgents(): Promise<Agent[]> {
   return data;
 }
 
-export async function addAgent(agent: CreateAgentRequest) {
+export type AddAgentResponse = {
+  email: string;
+  password: string;
+};
+
+export async function addAgent(agent: CreateAgentRequest): Promise<AddAgentResponse> {
   const token = checkToken();
 
   const response = await fetch("/api/Agent", {
@@ -43,4 +48,6 @@ export async function addAgent(agent: CreateAgentRequest) {
   if (!response.ok) {
     throw new Error("Failed to add agent.");
   }
+
+  return await response.json();
 }

@@ -1,0 +1,16 @@
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 160px;
+}
+
+.layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.cards {
+  flex: 1;
+}
