@@ -99,3 +99,20 @@ export async function getListingCaseAgents(id: string): Promise<Agent[]> {
 
   return await response.json();
 }
+
+export async function assignAgentToListingCase(id: string, agentId: string) {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/agents`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ agentId: agentId }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to assign agent.");
+  }
+}

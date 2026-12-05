@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getListingCaseAgents } from "../services/listingCaseService";
+import AssignAgentModal from "../components/AssignAgentModal";
 
 import type { Agent } from "../types/agent";
 
@@ -9,6 +10,7 @@ function ListingCaseAgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     async function fetchAgents() {
@@ -24,6 +26,12 @@ function ListingCaseAgentsPage() {
 
     fetchAgents();
   }, [id]);
+
+  async function handleAssigned() {
+    setShowModal(false);
+    const data = await getListingCaseAgents(id!);
+    setAgents(data);
+  }
 
   if (loading) {
     return <main>Loading...</main>;
@@ -44,7 +52,9 @@ function ListingCaseAgentsPage() {
       <Link to={`/listing-cases/${id}`}>Back</Link>
 
       <div>
-        <button type="button">+ Add Agent</button>
+        <button type="button" onClick={() => setShowModal(true)}>
+          + Add Agent
+        </button>
       </div>
 
       {agents.length === 0 ? (
@@ -60,6 +70,15 @@ function ListingCaseAgentsPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {showModal && (
+        <AssignAgentModal
+          listingCaseId={id!}
+          assignedAgents={agents}
+          onClose={() => setShowModal(false)}
+          onAssigned={handleAssigned}
+        />
       )}
     </main>
   );
