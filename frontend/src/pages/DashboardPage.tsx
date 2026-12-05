@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { getListingCases } from "../services/listingCaseService";
+import { useNavigate } from "react-router";
+import {
+  deleteListingCase,
+  getListingCases,
+} from "../services/listingCaseService";
 import CreatePropertyModal from "../components/CreatePropertyModal";
 import searchIcon from "../assets/search.svg";
 import styles from "./DashboardPage.module.css";
@@ -11,6 +15,10 @@ function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchListings() {
@@ -31,6 +39,23 @@ function DashboardPage() {
     setShowModal(false);
     const data = await getListingCases();
     setListings(data);
+  }
+
+  function toggleMenu(id: number) {
+    setOpenMenuId(openMenuId === id ? null : id);
+  }
+
+  async function handleDelete(id: number) {
+    setDeletingId(null);
+    setDeleteError("");
+
+    try {
+      await deleteListingCase(id);
+      const data = await getListingCases();
+      setListings(data);
+    } catch {
+      setDeleteError("Could not delete listing case.");
+    }
   }
 
   function formatDate(date: string) {
@@ -66,6 +91,20 @@ function DashboardPage() {
           + Create Property
         </button>
       </div>
+
+      {deleteError && <p className={styles.errorText}>{deleteError}</p>}
+
+      {deletingId !== null && (
+        <div>
+          <p>Delete this listing case?</p>
+          <button type="button" onClick={() => handleDelete(deletingId)}>
+            Delete
+          </button>
+          <button type="button" onClick={() => setDeletingId(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
 
       <div className={styles.tableContainer}>
         <table className={styles.table} aria-label="Listing cases">
@@ -109,7 +148,38 @@ function DashboardPage() {
                   <td>{formatAddress(listing)}</td>
                   <td>{formatDate(listing.createdAt)}</td>
                   <td>{listing.listcaseStatus}</td>
-                  <td className={styles.actions}>…</td>
+                  <td className={styles.actions}>
+                    <div className={styles.menuWrapper}>
+                      <button
+                        type="button"
+                        onClick={() => toggleMenu(listing.id)}
+                      >
+                        ...
+                      </button>
+
+                      {openMenuId === listing.id && (
+                        <div className={styles.menu}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/listing-cases/${listing.id}`)
+                            }
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              setDeletingId(listing.id);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
           </tbody>

@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import AgentsPage from "./pages/AgentsPage";
 import DashboardPage from "./pages/DashboardPage";
 import Header from "./components/Header";
+import ListingCaseAgentsPage from "./pages/ListingCaseAgentsPage";
+import ListingCaseDetailPage from "./pages/ListingCaseDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 
@@ -31,6 +33,14 @@ function App() {
         <Route
           path="/agents"
           element={signedIn ? <AgentsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/listing-cases/:id"
+          element={signedIn ? <ListingCaseDetailPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/listing-cases/:id/agents"
+          element={signedIn ? <ListingCaseAgentsPage /> : <Navigate to="/login" replace />}
         />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>

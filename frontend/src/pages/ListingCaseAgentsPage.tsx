@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { getListingCaseAgents } from "../services/listingCaseService";
+
+import type { Agent } from "../types/agent";
+
+function ListingCaseAgentsPage() {
+  const { id } = useParams();
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchAgents() {
+      try {
+        const data = await getListingCaseAgents(id!);
+        setAgents(data);
+      } catch {
+        setError("Could not load agents.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchAgents();
+  }, [id]);
+
+  if (loading) {
+    return <main>Loading...</main>;
+  }
+
+  if (error) {
+    return <main>{error}</main>;
+  }
+
+  return (
+    <main>
+      <p>
+        <Link to="/dashboard">Property </Link> &gt;{" "}
+        <Link to={`/listing-cases/${id}`}>Listing case</Link> &gt; Agents
+      </p>
+
+      <h2>Agents</h2>
+      <Link to={`/listing-cases/${id}`}>Back</Link>
+
+      <div>
+        <button type="button">+ Add Agent</button>
+      </div>
+
+      {agents.length === 0 ? (
+        <p>No agents assigned to this property</p>
+      ) : (
+        <ul>
+          {agents.map((agent) => (
+            <li key={agent.id}>
+              <p>
+                {agent.agentFirstName} {agent.agentLastName}
+              </p>
+              <p>{agent.companyName}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
+
+export default ListingCaseAgentsPage;
