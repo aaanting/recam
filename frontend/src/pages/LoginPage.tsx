@@ -49,7 +49,13 @@ function LoginPage({ onLogin }: LoginPageProps) {
         return;
       }
 
+      if (result.role !== "Admin" && result.role !== "Agent") {
+        setError("The server did not return a valid role.");
+        return;
+      }
+
       sessionStorage.setItem("token", result.token);
+      sessionStorage.setItem("role", result.role);
 
       setPassword("");
       onLogin();

@@ -75,7 +75,8 @@ namespace Remp.API.Controllers
             return StatusCode(201, new
             {
                 Message = "Agent created successfully",
-                Email = result.Email
+                Email = result.Email,
+                Password = result.Password
             });
         }
     }

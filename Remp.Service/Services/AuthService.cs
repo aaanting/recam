@@ -76,6 +76,9 @@ namespace Remp.Service.Services
                 _dbContext.Agents.Add(agent);
             }, createAgentRequestDto.PhoneNumber?.Trim());
 
+            // Return the generated password so the admin can give it to the agent
+            result.Password = password;
+
             return result;
         }
 
@@ -139,7 +142,8 @@ namespace Remp.Service.Services
             return new LoginResponseDto
             {
                 Email = user.Email,
-                Token = GenerateJwtToken(user, roles)
+                Token = GenerateJwtToken(user, roles),
+                Role = roles.FirstOrDefault() ?? string.Empty
             };
         }
 

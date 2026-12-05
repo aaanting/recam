@@ -10,6 +10,7 @@ function AgentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [newAgentMessage, setNewAgentMessage] = useState("");
 
   useEffect(() => {
     async function fetchAgents() {
@@ -26,8 +27,9 @@ function AgentsPage() {
     fetchAgents();
   }, []);
 
-  async function handleAdded() {
+  async function handleAdded(email: string, password: string) {
     setShowModal(false);
+    setNewAgentMessage(`Agent created. Email: ${email}  Password: ${password}`);
     const data = await getCompanyAgents();
     setAgents(data);
   }
@@ -55,6 +57,8 @@ function AgentsPage() {
           + Add New Agent
         </button>
       </div>
+
+      {newAgentMessage && <p>{newAgentMessage}</p>}
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>

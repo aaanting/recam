@@ -4,7 +4,7 @@ import styles from "../pages/DashboardPage.module.css";
 
 type AddAgentModalProps = {
   onClose: () => void;
-  onAdded: () => void;
+  onAdded: (email: string, password: string) => void;
 };
 
 function AddAgentModal({ onClose, onAdded }: AddAgentModalProps) {
@@ -19,7 +19,7 @@ function AddAgentModal({ onClose, onAdded }: AddAgentModalProps) {
     setFormError("");
 
     try {
-      await addAgent({
+      const data = await addAgent({
         email: email,
         agentFirstName: firstName,
         agentLastName: lastName,
@@ -27,7 +27,7 @@ function AddAgentModal({ onClose, onAdded }: AddAgentModalProps) {
         companyName: companyName || undefined,
       });
 
-      onAdded();
+      onAdded(data.email, data.password);
     } catch {
       setFormError("Could not add agent.");
     }
