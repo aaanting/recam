@@ -1,3 +1,4 @@
+import type { Agent } from "../types/agent";
 import type { ListingCase } from "../types/listingCase";
 import { checkToken } from "./authService";
 
@@ -49,5 +50,69 @@ export async function createListingCase(listingCase: CreateListingCaseRequest) {
 
   if (!response.ok) {
     throw new Error("Failed to create listing case.");
+  }
+}
+
+export async function getListingCaseById(id: string): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch listing case.");
+  }
+
+  return await response.json();
+}
+
+export async function deleteListingCase(id: number) {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete listing case.");
+  }
+}
+
+export async function getListingCaseAgents(id: string): Promise<Agent[]> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/agents`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch agents.");
+  }
+
+  return await response.json();
+}
+
+export async function assignAgentToListingCase(id: string, agentId: string) {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/agents`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ agentId: agentId }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to assign agent.");
   }
 }
