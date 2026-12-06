@@ -1,25 +1,28 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { getCompanyAgents } from "../services/agentService";
-import { createListingCase } from "../services/listingCaseService";
+import {
+  createListingCase,
+  getListingCaseAgents,
+  getListingCaseById,
+  updateOrderDetails,
+} from "../services/listingCaseService";
 import OrderDetailsModal from "../components/OrderDetailsModal";
 import TimeRangePicker from "../components/TimeRangePicker";
 import { formatTime } from "../utils/formatTime";
 import searchIcon from "../assets/search.svg";
+import dateIcon from "../assets/date-icon.svg";
+import staffIcon from "../assets/staff-icon.svg";
+import { serviceItemOptions } from "../constants/serviceItems";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./CreateListingCasePage.module.css";
 
 import type { Agent } from "../types/agent";
 
-const serviceItemOptions = [
-  "Photography",
-  "Floor Plan",
-  "Videography",
-  "VR Tour",
-];
-
 function CreateListingCasePage() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditing = id !== undefined;
   const [clientName, setClientName] = useState("");
   const [companyAgents, setCompanyAgents] = useState<Agent[]>([]);
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
@@ -37,7 +40,6 @@ function CreateListingCasePage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Load the agents of the current admin, used for the client search
   useEffect(() => {
     async function fetchCompanyAgents() {
       try {
@@ -51,7 +53,46 @@ function CreateListingCasePage() {
     fetchCompanyAgents();
   }, []);
 
-  // Agents whose name or email contains the search text (not case sensitive)
+  useEffect(() => {
+    if (!isEditing) {
+      return;
+    }
+
+    async function fetchOrder() {
+      try {
+        const listing = await getListingCaseById(id!);
+        setStreet(listing.street);
+        setCity(listing.city);
+        setState(listing.state);
+        setPostcode(String(listing.postcode));
+        setServiceStaff(listing.serviceStaff ?? "");
+
+        if (listing.scheduleStart && listing.scheduleEnd) {
+          setScheduleDate(listing.scheduleStart.slice(0, 10));
+          setStartTime(toMinutes(listing.scheduleStart));
+          setEndTime(toMinutes(listing.scheduleEnd));
+        }
+
+        const items: string[] = [];
+        if (listing.hasPhotography) items.push("Photography");
+        if (listing.hasFloorPlan) items.push("Floor Plan");
+        if (listing.hasVideography) items.push("Videography");
+        if (listing.hasVRTour) items.push("VR Tour");
+        setServiceItems(items);
+
+        const agents = await getListingCaseAgents(id!);
+        if (agents.length > 0) {
+          setSelectedAgent(agents[0]);
+          setClientName(formatAgent(agents[0]));
+        }
+      } catch {
+        setFormError("Could not load order.");
+      }
+    }
+
+    fetchOrder();
+  }, [id, isEditing]);
+
   const searchText = clientName.trim().toLowerCase();
   const matchedAgents = companyAgents.filter((agent) => {
     const name = `${agent.agentFirstName} ${agent.agentLastName}`.toLowerCase();
@@ -75,7 +116,6 @@ function CreateListingCasePage() {
     setShowClientList(false);
   }
 
-  // A client must be chosen from the list before creating
   const canCreate =
     selectedAgent !== null &&
     street.trim() !== "" &&
@@ -92,13 +132,18 @@ function CreateListingCasePage() {
     }
   }
 
-
   const hasSchedule =
     scheduleDate !== "" && startTime !== null && endTime !== null;
 
   const scheduleText = hasSchedule
     ? `${scheduleDate}   ${formatTime(startTime).replace(" ", "")} - ${formatTime(endTime).replace(" ", "")}`
     : "";
+
+  function toMinutes(dateTime: string) {
+    const hour = Number(dateTime.slice(11, 13));
+    const minute = Number(dateTime.slice(14, 16));
+    return hour * 60 + minute;
+  }
 
   function toDateTime(date: string, minutes: number) {
     const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
@@ -146,18 +191,64 @@ function CreateListingCasePage() {
     }
   }
 
+  async function handleSave() {
+    if (!selectedAgent) {
+      return;
+    }
+
+    setFormError("");
+    setSubmitting(true);
+
+    try {
+      await updateOrderDetails(Number(id), {
+        agentId: selectedAgent.id,
+        street: street,
+        city: city,
+        state: state,
+        postcode: Number(postcode),
+        serviceStaff: serviceStaff.trim() || null,
+        scheduleStart: hasSchedule ? toDateTime(scheduleDate, startTime) : null,
+        scheduleEnd: hasSchedule ? toDateTime(scheduleDate, endTime) : null,
+        hasPhotography: serviceItems.includes("Photography"),
+        hasFloorPlan: serviceItems.includes("Floor Plan"),
+        hasVideography: serviceItems.includes("Videography"),
+        hasVRTour: serviceItems.includes("VR Tour"),
+      });
+
+      navigate(`/listing-cases/${id}`);
+    } catch {
+      setFormError("Could not save order details.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <main className={styles.page}>
       <Breadcrumb
-        items={[{ label: "Orders", to: "/dashboard" }, { label: "Create New Order" }]}
+        items={
+          isEditing
+            ? [
+                { label: "Orders", to: "/dashboard" },
+                { label: "Order Details", to: `/listing-cases/${id}` },
+                { label: "Edit Order" },
+              ]
+            : [
+                { label: "Orders", to: "/dashboard" },
+                { label: "Create New Order" },
+              ]
+        }
       />
 
       <form
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
-          // Show the confirm box first, create only after confirming
-          setShowConfirm(true);
+          if (isEditing) {
+            handleSave();
+          } else {
+            setShowConfirm(true);
+          }
         }}
       >
         <section>
@@ -183,7 +274,6 @@ function CreateListingCasePage() {
 
                 {matchedAgents.map((agent) => (
                   <li key={agent.id}>
-                    {/* onMouseDown runs before the input's onBlur hides the list */}
                     <button
                       type="button"
                       className={styles.dropdownItem}
@@ -249,8 +339,11 @@ function CreateListingCasePage() {
           <h2 className={styles.label}>Schedule</h2>
           <div className={styles.scheduleRow}>
             <label className={styles.inputBox}>
+              <img src={dateIcon} alt="" width={20} height={20} />
               <input
                 type="date"
+                className={styles.dateInput}
+                onClick={(e) => e.currentTarget.showPicker()}
                 value={scheduleDate}
                 onChange={(e) => setScheduleDate(e.target.value)}
               />
@@ -269,6 +362,7 @@ function CreateListingCasePage() {
         <section>
           <h2 className={styles.label}>Service staff</h2>
           <label className={`${styles.inputBox} ${styles.staffBox}`}>
+            <img src={staffIcon} alt="" width={20} height={20} />
             <input
               type="text"
               placeholder="Staff"
@@ -283,16 +377,23 @@ function CreateListingCasePage() {
           <div className={styles.serviceItems}>
             {serviceItemOptions.map((item) => (
               <button
-                key={item}
+                key={item.name}
                 type="button"
                 className={
-                  serviceItems.includes(item)
+                  serviceItems.includes(item.name)
                     ? `${styles.serviceItem} ${styles.serviceItemSelected}`
                     : styles.serviceItem
                 }
-                onClick={() => toggleServiceItem(item)}
+                onClick={() => toggleServiceItem(item.name)}
               >
-                {item}
+                <span
+                  className={styles.serviceIcon}
+                  style={{
+                    maskImage: `url("${item.icon}")`,
+                    WebkitMaskImage: `url("${item.icon}")`,
+                  }}
+                />
+                {item.name}
               </button>
             ))}
           </div>
@@ -303,9 +404,9 @@ function CreateListingCasePage() {
         <button
           type="submit"
           className={styles.createButton}
-          disabled={!canCreate}
+          disabled={!canCreate || submitting}
         >
-          Create
+          {isEditing ? "Save" : "Create"}
         </button>
       </form>
 

@@ -7,6 +7,7 @@ import {
 import { formatTime } from "../utils/formatTime";
 import StatusBadge from "../components/StatusBadge";
 import Breadcrumb from "../components/Breadcrumb";
+import { serviceItemOptions } from "../constants/serviceItems";
 import styles from "./OrderDetailPage.module.css";
 
 import type { Agent } from "../types/agent";
@@ -79,6 +80,10 @@ function OrderDetailPage() {
   if (listing.hasVideography) serviceItems.push("Videography");
   if (listing.hasVRTour) serviceItems.push("VR Tour");
 
+  const selectedServiceItems = serviceItemOptions.filter((option) =>
+    serviceItems.includes(option.name),
+  );
+
   return (
     <main className={styles.page}>
       <Breadcrumb items={[{ label: "Orders", to: "/dashboard" }, { label: address }]} />
@@ -112,9 +117,16 @@ function OrderDetailPage() {
             <div>
               <h3 className={styles.label}>Service item</h3>
               <div className={styles.tags}>
-                {serviceItems.map((item) => (
-                  <span key={item} className={styles.tag}>
-                    {item}
+                {selectedServiceItems.map((option) => (
+                  <span key={option.name} className={styles.tag}>
+                    <span
+                      className={styles.tagIcon}
+                      style={{
+                        maskImage: `url("${option.icon}")`,
+                        WebkitMaskImage: `url("${option.icon}")`,
+                      }}
+                    />
+                    {option.name}
                   </span>
                 ))}
               </div>
@@ -127,7 +139,11 @@ function OrderDetailPage() {
           </div>
         </div>
 
-        <button type="button" className={styles.editLink}>
+        <button
+          type="button"
+          className={styles.editLink}
+          onClick={() => navigate(`/listing-cases/${id}/edit`)}
+        >
           Edit details
         </button>
 

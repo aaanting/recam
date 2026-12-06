@@ -56,12 +56,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   width: 140px;
   height: 28px;
   border-radius: 2px;
   background: #e3f0fb;
   font-size: 14px;
-  color: #333;
+  color: #324361;
+}
+
+.tagIcon {
+  width: 14px;
+  height: 14px;
+  background-color: #324361;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
 }
 
 .editLink {
