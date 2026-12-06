@@ -4,7 +4,6 @@ import {
   deleteListingCase,
   getListingCases,
 } from "../services/listingCaseService";
-import CreatePropertyModal from "../components/CreatePropertyModal";
 import searchIcon from "../assets/search.svg";
 import styles from "./DashboardPage.module.css";
 
@@ -14,7 +13,6 @@ function DashboardPage() {
   const [listings, setListings] = useState<ListingCase[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showModal, setShowModal] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -34,12 +32,6 @@ function DashboardPage() {
 
     fetchListings();
   }, []);
-
-  async function handleCreated() {
-    setShowModal(false);
-    const data = await getListingCases();
-    setListings(data);
-  }
 
   function toggleMenu(id: number) {
     setOpenMenuId(openMenuId === id ? null : id);
@@ -86,7 +78,7 @@ function DashboardPage() {
         <button
           className={styles.primaryButton}
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={() => navigate("/listing-cases/new")}
         >
           + Create Property
         </button>
@@ -186,12 +178,6 @@ function DashboardPage() {
         </table>
       </div>
 
-      {showModal && (
-        <CreatePropertyModal
-          onClose={() => setShowModal(false)}
-          onCreated={handleCreated}
-        />
-      )}
     </main>
   );
 }

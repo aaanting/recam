@@ -286,6 +286,18 @@ namespace Remp.DataAccess.Migrations
                     b.Property<int>("Garages")
                         .HasColumnType("int");
 
+                    b.Property<bool>("HasFloorPlan")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasPhotography")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasVRTour")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasVideography")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -309,6 +321,15 @@ namespace Remp.DataAccess.Migrations
 
                     b.Property<int>("SaleCategory")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("ScheduleEnd")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ScheduleStart")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ServiceStaff")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("State")
                         .IsRequired()

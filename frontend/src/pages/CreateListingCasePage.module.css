@@ -1,0 +1,150 @@
+/* Sizes are measured from the 1920 x 1024 design frame */
+
+.page {
+  padding: 20px 100px 48px;
+}
+
+/* Orders > Create New Order */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 48px;
+  font-size: 20px;
+}
+
+.breadcrumb a {
+  color: #888;
+  text-decoration: none;
+}
+
+.breadcrumb span {
+  color: #888;
+}
+
+.breadcrumb strong {
+  color: #111;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form section {
+  position: relative;
+}
+
+.label {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* Grey input box, 56px high */
+.inputBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 6px;
+  background: #f3f3f3;
+}
+
+.inputBox input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: #111;
+}
+
+.inputBox input::placeholder {
+  color: #999;
+}
+
+.row {
+  display: grid;
+  /* minmax(0, ...) lets the columns shrink, so the row is not wider than the form */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 12px;
+}
+
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 22px;
+}
+
+.staffBox {
+  width: 440px;
+  max-width: 100%;
+}
+
+.linkButton {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.serviceItems {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.serviceItem {
+  height: 60px;
+  border: 1px solid #333;
+  border-radius: 2px;
+  background: white;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.serviceItemSelected {
+  border-color: #b3e5ff;
+  background: #b3e5ff;
+}
+
+.error {
+  margin: 0;
+  color: #c62828;
+}
+
+.createButton {
+  align-self: center;
+  width: 240px;
+  height: 52px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.createButton:disabled {
+  background: #c4c4c4;
+  cursor: not-allowed;
+}

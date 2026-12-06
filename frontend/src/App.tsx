@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import AgentPropertyPage from "./pages/AgentPropertyPage";
 import AgentsPage from "./pages/AgentsPage";
+import CreateListingCasePage from "./pages/CreateListingCasePage";
 import DashboardPage from "./pages/DashboardPage";
 import Header from "./components/Header";
 import ListingCaseAgentsPage from "./pages/ListingCaseAgentsPage";
@@ -40,6 +41,10 @@ function App() {
 
         <Route path="/dashboard" element={isAdmin ? <DashboardPage /> : redirect} />
         <Route path="/agents" element={isAdmin ? <AgentsPage /> : redirect} />
+        <Route
+          path="/listing-cases/new"
+          element={isAdmin ? <CreateListingCasePage /> : redirect}
+        />
         <Route
           path="/listing-cases/:id"
           element={isAdmin ? <ListingCaseDetailPage /> : redirect}
