@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import AgentPropertyPage from "./pages/AgentPropertyPage";
 import AgentsPage from "./pages/AgentsPage";
 import CreateListingCasePage from "./pages/CreateListingCasePage";
+import CreateClientPage from "./pages/CreateClientPage";
 import DashboardPage from "./pages/DashboardPage";
 import DeliveryPage from "./pages/DeliveryPage";
 import Header from "./components/Header";
@@ -42,6 +43,7 @@ function App() {
 
         <Route path="/dashboard" element={isAdmin ? <DashboardPage /> : redirect} />
         <Route path="/agents" element={isAdmin ? <AgentsPage /> : redirect} />
+        <Route path="/clients/new" element={isAdmin ? <CreateClientPage /> : redirect} />
         <Route
           path="/listing-cases/new"
           element={isAdmin ? <CreateListingCasePage /> : redirect}
