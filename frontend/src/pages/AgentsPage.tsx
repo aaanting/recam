@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { getCompanyAgents } from "../services/agentService";
 import type { Agent } from "../types/agent";
-import AddAgentModal from "../components/AddAgentModal";
 import searchIcon from "../assets/search.svg";
+import actionIcon from "../assets/action-icon.svg";
 import styles from "./DashboardPage.module.css";
 
 function AgentsPage() {
+  const navigate = useNavigate();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [newAgentMessage, setNewAgentMessage] = useState("");
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchAgents() {
@@ -27,11 +28,8 @@ function AgentsPage() {
     fetchAgents();
   }, []);
 
-  async function handleAdded(email: string, password: string) {
-    setShowModal(false);
-    setNewAgentMessage(`Agent created. Email: ${email}  Password: ${password}`);
-    const data = await getCompanyAgents();
-    setAgents(data);
+  function toggleMenu(id: string) {
+    setOpenMenuId(openMenuId === id ? null : id);
   }
 
   return (
@@ -52,13 +50,11 @@ function AgentsPage() {
         <button
           className={styles.primaryButton}
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={() => navigate("/clients/new")}
         >
           + Add New Agent
         </button>
       </div>
-
-      {newAgentMessage && <p>{newAgentMessage}</p>}
 
       <div className={styles.tableContainer}>
         <table className={styles.table}>
@@ -99,19 +95,33 @@ function AgentsPage() {
                 <td>{agent.companyName || "—"}</td>
                 <td>{agent.phoneNumber || "—"}</td>
                 <td>{agent.email || "—"}</td>
-                <td>…</td>
+                <td className={styles.actions}>
+                  <div className={styles.menuWrapper}>
+                    <button
+                      type="button"
+                      className={styles.moreButton}
+                      onClick={() => toggleMenu(agent.id)}
+                    >
+                      <img src={actionIcon} alt="Actions" width={16} height={4} />
+                    </button>
+
+                    {openMenuId === agent.id && (
+                      <div className={styles.menu}>
+                        <button type="button" onClick={() => setOpenMenuId(null)}>
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => setOpenMenuId(null)}>
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      {showModal && (
-        <AddAgentModal
-          onClose={() => setShowModal(false)}
-          onAdded={handleAdded}
-        />
-      )}
     </main>
   );
 }

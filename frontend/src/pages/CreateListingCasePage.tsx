@@ -287,7 +287,11 @@ function CreateListingCasePage() {
               </ul>
             )}
           </div>
-          <button type="button" className={styles.linkButton}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => navigate("/clients/new")}
+          >
             Create New Client
           </button>
         </section>
