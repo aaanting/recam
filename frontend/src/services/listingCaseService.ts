@@ -129,3 +129,34 @@ export async function assignAgentToListingCase(id: string, agentId: string) {
     throw new Error("Failed to assign agent.");
   }
 }
+
+export type UpdateListingCaseRequest = {
+  saleCategory: string;
+  propertyType: string;
+  bedrooms: number;
+  bathrooms: number;
+  garages: number;
+  floorArea: number;
+};
+
+export async function updateListingCase(
+  id: number,
+  listingCase: UpdateListingCaseRequest,
+): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(listingCase),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update listing case.");
+  }
+
+  return await response.json();
+}

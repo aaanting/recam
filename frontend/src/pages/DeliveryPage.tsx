@@ -6,6 +6,7 @@ import floorPlanIcon from "../assets/floorplan-icon.svg";
 import videoIcon from "../assets/video-icon.svg";
 import vrIcon from "../assets/vr-icon.svg";
 import propertyDetailsIcon from "../assets/property-details-icon.svg";
+import tickIcon from "../assets/tick.svg";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./DeliveryPage.module.css";
@@ -41,15 +42,22 @@ function DeliveryPage() {
 
   const address = `${listing.street}, ${listing.city}, ${listing.state}, ${listing.postcode}`;
 
+  const propertyDetailsFilled =
+    listing.bedrooms > 0 ||
+    listing.bathrooms > 0 ||
+    listing.garages > 0 ||
+    listing.floorArea > 0;
+
   const cards = [
-    { name: "Photography", icon: photographyIcon, enabled: listing.hasPhotography },
-    { name: "Floor Plan", icon: floorPlanIcon, enabled: listing.hasFloorPlan },
-    { name: "Videography", icon: videoIcon, enabled: listing.hasVideography },
-    { name: "VR Tour", icon: vrIcon, enabled: listing.hasVRTour },
+    { name: "Photography", icon: photographyIcon, enabled: listing.hasPhotography, completed: false },
+    { name: "Floor Plan", icon: floorPlanIcon, enabled: listing.hasFloorPlan, completed: false },
+    { name: "Videography", icon: videoIcon, enabled: listing.hasVideography, completed: false },
+    { name: "VR Tour", icon: vrIcon, enabled: listing.hasVRTour, completed: false },
     {
       name: "Property details",
       icon: propertyDetailsIcon,
       enabled: true,
+      completed: propertyDetailsFilled,
       onClick: () => setShowPropertyDetails(true),
     },
   ];
@@ -73,6 +81,9 @@ function DeliveryPage() {
             disabled={!card.enabled}
             onClick={card.onClick}
           >
+            {card.completed && (
+              <img src={tickIcon} alt="Completed" className={styles.tick} />
+            )}
             <img src={card.icon} alt="" width={40} height={40} />
             {card.name}
           </button>
@@ -87,6 +98,10 @@ function DeliveryPage() {
         <PropertyDetailsModal
           listing={listing}
           onClose={() => setShowPropertyDetails(false)}
+          onSaved={(updatedListing) => {
+            setListing(updatedListing);
+            setShowPropertyDetails(false);
+          }}
         />
       )}
     </main>

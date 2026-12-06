@@ -3,6 +3,7 @@ import bedIcon from "../assets/bed-icon.svg";
 import bathIcon from "../assets/bath-icon.svg";
 import carIcon from "../assets/car-icon.svg";
 import areaIcon from "../assets/area-icon.svg";
+import { updateListingCase } from "../services/listingCaseService";
 import styles from "./PropertyDetailsModal.module.css";
 
 import type { ListingCase } from "../types/listingCase";
@@ -24,21 +25,51 @@ const propertyTypeOptions = [
 type PropertyDetailsModalProps = {
   listing: ListingCase;
   onClose: () => void;
+  onSaved: (listing: ListingCase) => void;
 };
 
-function PropertyDetailsModal({ listing, onClose }: PropertyDetailsModalProps) {
+function PropertyDetailsModal({ listing, onClose, onSaved }: PropertyDetailsModalProps) {
   const [saleCategory, setSaleCategory] = useState(listing.saleCategory);
   const [propertyType, setPropertyType] = useState(listing.propertyType);
   const [bedrooms, setBedrooms] = useState(listing.bedrooms);
   const [bathrooms, setBathrooms] = useState(listing.bathrooms);
   const [garages, setGarages] = useState(listing.garages);
   const [floorArea, setFloorArea] = useState(String(listing.floorArea));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const counters = [
     { label: "Bed", icon: bedIcon, value: bedrooms, setValue: setBedrooms },
     { label: "Bath", icon: bathIcon, value: bathrooms, setValue: setBathrooms },
     { label: "Car", icon: carIcon, value: garages, setValue: setGarages },
   ];
+
+  async function handleSave() {
+    if (floorArea === "" || Number(floorArea) < 0) {
+      setError("Please enter a valid area.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+
+    try {
+      const updatedListing = await updateListingCase(listing.id, {
+        saleCategory: saleCategory,
+        propertyType: propertyType,
+        bedrooms: bedrooms,
+        bathrooms: bathrooms,
+        garages: garages,
+        floorArea: Number(floorArea),
+      });
+
+      onSaved(updatedListing);
+    } catch {
+      setError("Could not save property details.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className={styles.overlay}>
@@ -130,7 +161,13 @@ function PropertyDetailsModal({ listing, onClose }: PropertyDetailsModalProps) {
         </div>
 
         <div className={styles.footer}>
-          <button type="button" className={styles.saveButton}>
+          {error && <p className={styles.error}>{error}</p>}
+          <button
+            type="button"
+            className={styles.saveButton}
+            onClick={handleSave}
+            disabled={saving}
+          >
             Save
           </button>
         </div>

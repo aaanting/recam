@@ -16,11 +16,16 @@ namespace Remp.API.Controllers
     {
         private RempDbContext _dbContext;
         private readonly IValidator<ListingCaseCreateDto> _createValidator;
+        private readonly IValidator<ListingCaseUpdateDto> _updateValidator;
 
-        public ListingCaseController(RempDbContext rempDb, IValidator<ListingCaseCreateDto> createValidator)
+        public ListingCaseController(
+            RempDbContext rempDb,
+            IValidator<ListingCaseCreateDto> createValidator,
+            IValidator<ListingCaseUpdateDto> updateValidator)
         {
             _dbContext = rempDb;
             _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
 
         [Authorize]
@@ -131,10 +136,43 @@ namespace Remp.API.Controllers
                 listingCase.Agents.Add(agent);
             }
 
-            // one SaveChanges saves the listing case and the agent link together
             _dbContext.ListingCases.Add(listingCase);
             _dbContext.SaveChanges();
             return Created($"GetListingCaseDetailsById/{listingCase.Id}", listingCase);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{listingCaseId}")]
+        public ActionResult UpdateListingCase(int listingCaseId, [FromBody] ListingCaseUpdateDto listingCaseUpdateDto)
+        {
+            var validation = _updateValidator.Validate(listingCaseUpdateDto);
+            if (!validation.IsValid)
+            {
+                return BadRequest(validation.Errors);
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            listingCase.SaleCategory = listingCaseUpdateDto.SaleCategory;
+            listingCase.PropertyType = listingCaseUpdateDto.PropertyType;
+            listingCase.Bedrooms = listingCaseUpdateDto.Bedrooms;
+            listingCase.Bathrooms = listingCaseUpdateDto.Bathrooms;
+            listingCase.Garages = listingCaseUpdateDto.Garages;
+            listingCase.FloorArea = listingCaseUpdateDto.FloorArea;
+
+            _dbContext.SaveChanges();
+            return Ok(listingCase);
         }
 
         //delete listing case

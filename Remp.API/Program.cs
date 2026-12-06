@@ -21,6 +21,7 @@ builder.Services.AddScoped<IValidator<RegisterRequestDto>, RegisterUserRequestVa
 builder.Services.AddScoped<IValidator<CreateAgentRequestDto>, CreateAgentRequestValidator>();
 builder.Services.AddScoped<IValidator<LoginRequestDto>, LoginRequestValidator>();
 builder.Services.AddScoped<IValidator<ListingCaseCreateDto>, ListingCaseCreateValidator>();
+builder.Services.AddScoped<IValidator<ListingCaseUpdateDto>, ListingCaseUpdateValidator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.Configure<AppInfo>(builder.Configuration.GetSection("AppInfo"));
