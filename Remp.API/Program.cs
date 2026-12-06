@@ -22,6 +22,7 @@ builder.Services.AddScoped<IValidator<CreateAgentRequestDto>, CreateAgentRequest
 builder.Services.AddScoped<IValidator<LoginRequestDto>, LoginRequestValidator>();
 builder.Services.AddScoped<IValidator<ListingCaseCreateDto>, ListingCaseCreateValidator>();
 builder.Services.AddScoped<IValidator<ListingCaseUpdateDto>, ListingCaseUpdateValidator>();
+builder.Services.AddScoped<IValidator<ListingCaseOrderDetailsUpdateDto>, ListingCaseOrderDetailsUpdateValidator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.Configure<AppInfo>(builder.Configuration.GetSection("AppInfo"));

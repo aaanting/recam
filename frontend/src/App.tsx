@@ -51,6 +51,10 @@ function App() {
           element={isAdmin ? <OrderDetailPage /> : redirect}
         />
         <Route
+          path="/listing-cases/:id/edit"
+          element={isAdmin ? <CreateListingCasePage /> : redirect}
+        />
+        <Route
           path="/listing-cases/:id/delivery"
           element={isAdmin ? <DeliveryPage /> : redirect}
         />

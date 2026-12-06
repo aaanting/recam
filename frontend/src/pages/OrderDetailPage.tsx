@@ -139,7 +139,11 @@ function OrderDetailPage() {
           </div>
         </div>
 
-        <button type="button" className={styles.editLink}>
+        <button
+          type="button"
+          className={styles.editLink}
+          onClick={() => navigate(`/listing-cases/${id}/edit`)}
+        >
           Edit details
         </button>
 

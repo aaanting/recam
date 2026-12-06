@@ -160,3 +160,40 @@ export async function updateListingCase(
 
   return await response.json();
 }
+
+export type UpdateOrderDetailsRequest = {
+  agentId: string;
+  street: string;
+  city: string;
+  state: string;
+  postcode: number;
+  serviceStaff: string | null;
+  scheduleStart: string | null;
+  scheduleEnd: string | null;
+  hasPhotography: boolean;
+  hasFloorPlan: boolean;
+  hasVideography: boolean;
+  hasVRTour: boolean;
+};
+
+export async function updateOrderDetails(
+  id: number,
+  orderDetails: UpdateOrderDetailsRequest,
+): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/order-details`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(orderDetails),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update order details.");
+  }
+
+  return await response.json();
+}

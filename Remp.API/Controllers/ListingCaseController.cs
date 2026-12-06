@@ -17,41 +17,40 @@ namespace Remp.API.Controllers
         private RempDbContext _dbContext;
         private readonly IValidator<ListingCaseCreateDto> _createValidator;
         private readonly IValidator<ListingCaseUpdateDto> _updateValidator;
+        private readonly IValidator<ListingCaseOrderDetailsUpdateDto> _orderDetailsValidator;
 
         public ListingCaseController(
             RempDbContext rempDb,
             IValidator<ListingCaseCreateDto> createValidator,
-            IValidator<ListingCaseUpdateDto> updateValidator)
+            IValidator<ListingCaseUpdateDto> updateValidator,
+            IValidator<ListingCaseOrderDetailsUpdateDto> orderDetailsValidator)
         {
             _dbContext = rempDb;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
+            _orderDetailsValidator = orderDetailsValidator;
         }
 
         [Authorize]
         [HttpGet]
         public ActionResult GetAllListingCases()
         {
-            // Get the signed-in user's id from the token
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
             }
 
-            // Include the assigned agents so the list can show the client name
             var query = _dbContext.ListingCases
                 .Include(l => l.Agents)
                 .Where(l => !l.IsDeleted);
 
             if (User.IsInRole("Admin"))
             {
-                // Admin: cases created by this photography company
                 query = query.Where(l => l.UserId == userId);
             }
             else
             {
-                // Agent: cases assigned to this agent
                 query = query.Where(l => l.Agents.Any(a => a.Id == userId));
             }
 
@@ -121,13 +120,10 @@ namespace Remp.API.Controllers
                 Agents = new List<Agent>()
             };
 
-            // assign the chosen client (agent) to the new listing case
+
             if (!string.IsNullOrEmpty(listingCaseCreateDto.AgentId))
             {
-                // the agent must belong to this admin's photography company
-                var agent = _dbContext.Agents.FirstOrDefault(a =>
-                    a.Id == listingCaseCreateDto.AgentId &&
-                    a.PhotographyCompanies.Any(c => c.Id == userId));
+                var agent = FindCompanyAgent(listingCaseCreateDto.AgentId, userId);
                 if (agent == null)
                 {
                     return BadRequest("Agent not found");
@@ -173,6 +169,65 @@ namespace Remp.API.Controllers
 
             _dbContext.SaveChanges();
             return Ok(listingCase);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{listingCaseId}/order-details")]
+        public ActionResult UpdateOrderDetails(int listingCaseId, [FromBody] ListingCaseOrderDetailsUpdateDto orderDetailsDto)
+        {
+            var validation = _orderDetailsValidator.Validate(orderDetailsDto);
+            if (!validation.IsValid)
+            {
+                return BadRequest(validation.Errors);
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .Include(l => l.Agents)
+                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var newAgent = FindCompanyAgent(orderDetailsDto.AgentId, userId);
+            if (newAgent == null)
+            {
+                return BadRequest("Agent not found");
+            }
+
+            if (!listingCase.Agents.Any(a => a.Id == newAgent.Id))
+            {
+                listingCase.Agents.Clear();
+                listingCase.Agents.Add(newAgent);
+            }
+
+            listingCase.Street = orderDetailsDto.Street;
+            listingCase.City = orderDetailsDto.City;
+            listingCase.State = orderDetailsDto.State;
+            listingCase.Postcode = orderDetailsDto.Postcode;
+            listingCase.ServiceStaff = orderDetailsDto.ServiceStaff;
+            listingCase.ScheduleStart = orderDetailsDto.ScheduleStart;
+            listingCase.ScheduleEnd = orderDetailsDto.ScheduleEnd;
+            listingCase.HasPhotography = orderDetailsDto.HasPhotography;
+            listingCase.HasFloorPlan = orderDetailsDto.HasFloorPlan;
+            listingCase.HasVideography = orderDetailsDto.HasVideography;
+            listingCase.HasVRTour = orderDetailsDto.HasVRTour;
+
+            _dbContext.SaveChanges();
+            return Ok(listingCase);
+        }
+
+        private Agent? FindCompanyAgent(string agentId, string userId)
+        {
+            return _dbContext.Agents.FirstOrDefault(a =>
+                a.Id == agentId &&
+                a.PhotographyCompanies.Any(c => c.Id == userId));
         }
 
         //delete listing case
