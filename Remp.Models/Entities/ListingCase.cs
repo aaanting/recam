@@ -23,7 +23,7 @@ public class ListingCase
 	public bool IsDeleted { get; set; } = false;
 	public PropertyType PropertyType { get; set; }
 	public SaleCategory SaleCategory { get; set; }
-	public ListcaseStatus ListcaseStatus { get; set; } = Models.Enums.ListcaseStatus.Created;
+	public ListcaseStatus ListcaseStatus { get; set; } = Models.Enums.ListcaseStatus.Scheduled;
 
 	// order details
 	public string? ServiceStaff { get; set; }

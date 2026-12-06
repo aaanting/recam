@@ -4,10 +4,11 @@ import AgentPropertyPage from "./pages/AgentPropertyPage";
 import AgentsPage from "./pages/AgentsPage";
 import CreateListingCasePage from "./pages/CreateListingCasePage";
 import DashboardPage from "./pages/DashboardPage";
+import DeliveryPage from "./pages/DeliveryPage";
 import Header from "./components/Header";
 import ListingCaseAgentsPage from "./pages/ListingCaseAgentsPage";
-import ListingCaseDetailPage from "./pages/ListingCaseDetailPage";
 import LoginPage from "./pages/LoginPage";
+import OrderDetailPage from "./pages/OrderDetailPage";
 import RegisterPage from "./pages/RegisterPage";
 
 function App() {
@@ -47,7 +48,11 @@ function App() {
         />
         <Route
           path="/listing-cases/:id"
-          element={isAdmin ? <ListingCaseDetailPage /> : redirect}
+          element={isAdmin ? <OrderDetailPage /> : redirect}
+        />
+        <Route
+          path="/listing-cases/:id/delivery"
+          element={isAdmin ? <DeliveryPage /> : redirect}
         />
         <Route
           path="/listing-cases/:id/agents"

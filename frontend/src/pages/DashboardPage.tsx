@@ -6,6 +6,7 @@ import {
 } from "../services/listingCaseService";
 import searchIcon from "../assets/search.svg";
 import styles from "./DashboardPage.module.css";
+import StatusBadge from "../components/StatusBadge";
 
 import type { ListingCase } from "../types/listingCase";
 
@@ -53,6 +54,15 @@ function DashboardPage() {
   function formatDate(date: string) {
     const parts = date.slice(0, 10).split("-");
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  // The client is the first agent assigned to the listing case
+  function formatClientName(listing: ListingCase) {
+    if (!listing.agents || listing.agents.length === 0) {
+      return "-";
+    }
+    const agent = listing.agents[0];
+    return `${agent.agentFirstName} ${agent.agentLastName}`;
   }
 
   function formatAddress(listing: ListingCase) {
@@ -103,7 +113,7 @@ function DashboardPage() {
           <thead>
             <tr>
               <th>Property #</th>
-              <th>Property Type</th>
+              <th>Client Name</th>
               <th>Property Address</th>
               <th>Created At</th>
               <th>Status</th>
@@ -136,14 +146,17 @@ function DashboardPage() {
               listings.map((listing) => (
                 <tr key={listing.id}>
                   <td>{String(listing.id).padStart(6, "0")}</td>
-                  <td>{listing.propertyType}</td>
+                  <td>{formatClientName(listing)}</td>
                   <td>{formatAddress(listing)}</td>
                   <td>{formatDate(listing.createdAt)}</td>
-                  <td>{listing.listcaseStatus}</td>
+                  <td>
+                    <StatusBadge status={listing.listcaseStatus} />
+                  </td>
                   <td className={styles.actions}>
                     <div className={styles.menuWrapper}>
                       <button
                         type="button"
+                        className={styles.moreButton}
                         onClick={() => toggleMenu(listing.id)}
                       >
                         ...

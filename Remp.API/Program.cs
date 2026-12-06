@@ -20,6 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<IValidator<RegisterRequestDto>, RegisterUserRequestValidator>();
 builder.Services.AddScoped<IValidator<CreateAgentRequestDto>, CreateAgentRequestValidator>();
 builder.Services.AddScoped<IValidator<LoginRequestDto>, LoginRequestValidator>();
+builder.Services.AddScoped<IValidator<ListingCaseCreateDto>, ListingCaseCreateValidator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.Configure<AppInfo>(builder.Configuration.GetSection("AppInfo"));

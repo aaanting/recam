@@ -2,7 +2,7 @@ namespace Remp.Models.Enums;
 
 public enum ListcaseStatus
 {
-  Created,
+  Scheduled,
   Pending,
   Delivered
 }

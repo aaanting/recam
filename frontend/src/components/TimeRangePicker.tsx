@@ -1,18 +1,10 @@
 import { useState } from "react";
+import { formatTime } from "../utils/formatTime";
 import styles from "./TimeRangePicker.module.css";
 
 const timeOptions: number[] = [];
-for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
+for (let minutes = 8 * 60; minutes <= 20 * 60; minutes += 15) {
   timeOptions.push(minutes);
-}
-
-function formatTime(minutes: number) {
-  const hour24 = Math.floor(minutes / 60);
-  const minute = minutes % 60;
-  const period = hour24 < 12 ? "AM" : "PM";
-  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-
-  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
 type TimeRangePickerProps = {
@@ -79,7 +71,6 @@ function TimeRangePicker({
                 onChange={(e) => handleStartChange(e.target.value)}
               >
                 <option value="">--</option>
-                {/* The last option (11:45 PM) is left out: no end time can be later */}
                 {timeOptions.slice(0, -1).map((minutes) => (
                   <option key={minutes} value={minutes}>
                     {formatTime(minutes)}
