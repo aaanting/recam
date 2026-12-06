@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatTime } from "../utils/formatTime";
+import timeIcon from "../assets/time-icon.svg";
 import styles from "./TimeRangePicker.module.css";
 
 const timeOptions: number[] = [];
@@ -58,6 +59,7 @@ function TimeRangePicker({
         className={open ? `${styles.box} ${styles.boxOpen}` : styles.box}
         onClick={handleOpen}
       >
+        <img src={timeIcon} alt="" width={20} height={20} />
         {boxText || <span className={styles.placeholder}>Select Time</span>}
       </button>
 

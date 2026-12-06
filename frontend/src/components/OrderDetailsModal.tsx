@@ -1,3 +1,4 @@
+import { serviceItemOptions } from "../constants/serviceItems";
 import styles from "./OrderDetailsModal.module.css";
 
 type OrderDetailsModalProps = {
@@ -54,11 +55,20 @@ function OrderDetailsModal({
           <div>
             <h3 className={styles.label}>Service item</h3>
             <div className={styles.tags}>
-              {serviceItems.map((item) => (
-                <span key={item} className={styles.tag}>
-                  {item}
-                </span>
-              ))}
+              {serviceItemOptions
+                .filter((option) => serviceItems.includes(option.name))
+                .map((option) => (
+                  <span key={option.name} className={styles.tag}>
+                    <span
+                      className={styles.tagIcon}
+                      style={{
+                        maskImage: `url("${option.icon}")`,
+                        WebkitMaskImage: `url("${option.icon}")`,
+                      }}
+                    />
+                    {option.name}
+                  </span>
+                ))}
             </div>
           </div>
         </div>

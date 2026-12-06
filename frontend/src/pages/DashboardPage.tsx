@@ -5,6 +5,7 @@ import {
   getListingCases,
 } from "../services/listingCaseService";
 import searchIcon from "../assets/search.svg";
+import actionIcon from "../assets/action-icon.svg";
 import styles from "./DashboardPage.module.css";
 import StatusBadge from "../components/StatusBadge";
 
@@ -159,7 +160,7 @@ function DashboardPage() {
                         className={styles.moreButton}
                         onClick={() => toggleMenu(listing.id)}
                       >
-                        ...
+                        <img src={actionIcon} alt="Actions" width={16} height={4} />
                       </button>
 
                       {openMenuId === listing.id && (

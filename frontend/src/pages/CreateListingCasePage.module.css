@@ -1,5 +1,3 @@
-/* Sizes are measured from the 1920 x 1024 design frame */
-
 .page {
   padding: 20px 100px 48px;
 }
@@ -24,7 +22,6 @@
   color: #111;
 }
 
-/* Grey input box, 56px high */
 .inputBox {
   display: flex;
   align-items: center;
@@ -51,7 +48,6 @@
 
 .row {
   display: grid;
-  /* minmax(0, ...) lets the columns shrink, so the row is not wider than the form */
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
       0,
       1fr
@@ -64,6 +60,14 @@
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 22px;
+}
+
+.dateInput {
+  cursor: pointer;
+}
+
+.dateInput::-webkit-calendar-picker-indicator {
+  display: none;
 }
 
 .staffBox {
@@ -92,13 +96,29 @@
 }
 
 .serviceItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 60px;
   border: 1px solid #333;
   border-radius: 2px;
   background: white;
   font-size: 14px;
-  color: #333;
+  color: #324361;
   cursor: pointer;
+}
+
+.serviceIcon {
+  width: 18px;
+  height: 18px;
+  background-color: #324361;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
 }
 
 .serviceItemSelected {

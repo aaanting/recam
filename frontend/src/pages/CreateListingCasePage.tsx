@@ -6,17 +6,13 @@ import OrderDetailsModal from "../components/OrderDetailsModal";
 import TimeRangePicker from "../components/TimeRangePicker";
 import { formatTime } from "../utils/formatTime";
 import searchIcon from "../assets/search.svg";
+import dateIcon from "../assets/date-icon.svg";
+import staffIcon from "../assets/staff-icon.svg";
+import { serviceItemOptions } from "../constants/serviceItems";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./CreateListingCasePage.module.css";
 
 import type { Agent } from "../types/agent";
-
-const serviceItemOptions = [
-  "Photography",
-  "Floor Plan",
-  "Videography",
-  "VR Tour",
-];
 
 function CreateListingCasePage() {
   const navigate = useNavigate();
@@ -249,8 +245,11 @@ function CreateListingCasePage() {
           <h2 className={styles.label}>Schedule</h2>
           <div className={styles.scheduleRow}>
             <label className={styles.inputBox}>
+              <img src={dateIcon} alt="" width={20} height={20} />
               <input
                 type="date"
+                className={styles.dateInput}
+                onClick={(e) => e.currentTarget.showPicker()}
                 value={scheduleDate}
                 onChange={(e) => setScheduleDate(e.target.value)}
               />
@@ -269,6 +268,7 @@ function CreateListingCasePage() {
         <section>
           <h2 className={styles.label}>Service staff</h2>
           <label className={`${styles.inputBox} ${styles.staffBox}`}>
+            <img src={staffIcon} alt="" width={20} height={20} />
             <input
               type="text"
               placeholder="Staff"
@@ -283,16 +283,23 @@ function CreateListingCasePage() {
           <div className={styles.serviceItems}>
             {serviceItemOptions.map((item) => (
               <button
-                key={item}
+                key={item.name}
                 type="button"
                 className={
-                  serviceItems.includes(item)
+                  serviceItems.includes(item.name)
                     ? `${styles.serviceItem} ${styles.serviceItemSelected}`
                     : styles.serviceItem
                 }
-                onClick={() => toggleServiceItem(item)}
+                onClick={() => toggleServiceItem(item.name)}
               >
-                {item}
+                <span
+                  className={styles.serviceIcon}
+                  style={{
+                    maskImage: `url("${item.icon}")`,
+                    WebkitMaskImage: `url("${item.icon}")`,
+                  }}
+                />
+                {item.name}
               </button>
             ))}
           </div>
