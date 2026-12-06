@@ -1,0 +1,328 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { getCompanyAgents } from "../services/agentService";
+import { createListingCase } from "../services/listingCaseService";
+import OrderDetailsModal from "../components/OrderDetailsModal";
+import TimeRangePicker from "../components/TimeRangePicker";
+import { formatTime } from "../utils/formatTime";
+import searchIcon from "../assets/search.svg";
+import Breadcrumb from "../components/Breadcrumb";
+import styles from "./CreateListingCasePage.module.css";
+
+import type { Agent } from "../types/agent";
+
+const serviceItemOptions = [
+  "Photography",
+  "Floor Plan",
+  "Videography",
+  "VR Tour",
+];
+
+function CreateListingCasePage() {
+  const navigate = useNavigate();
+  const [clientName, setClientName] = useState("");
+  const [companyAgents, setCompanyAgents] = useState<Agent[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
+  const [showClientList, setShowClientList] = useState(false);
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [postcode, setPostcode] = useState("");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [endTime, setEndTime] = useState<number | null>(null);
+  const [serviceStaff, setServiceStaff] = useState("");
+  const [serviceItems, setServiceItems] = useState<string[]>([]);
+  const [formError, setFormError] = useState("");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Load the agents of the current admin, used for the client search
+  useEffect(() => {
+    async function fetchCompanyAgents() {
+      try {
+        const data = await getCompanyAgents();
+        setCompanyAgents(data);
+      } catch {
+        setFormError("Could not load clients.");
+      }
+    }
+
+    fetchCompanyAgents();
+  }, []);
+
+  // Agents whose name or email contains the search text (not case sensitive)
+  const searchText = clientName.trim().toLowerCase();
+  const matchedAgents = companyAgents.filter((agent) => {
+    const name = `${agent.agentFirstName} ${agent.agentLastName}`.toLowerCase();
+    const email = (agent.email ?? "").toLowerCase();
+    return name.includes(searchText) || email.includes(searchText);
+  });
+
+  function formatAgent(agent: Agent) {
+    return `${agent.agentFirstName} ${agent.agentLastName} ( ${agent.email} )`;
+  }
+
+  function handleClientChange(value: string) {
+    setClientName(value);
+    setSelectedAgent(null);
+    setShowClientList(true);
+  }
+
+  function handleSelectAgent(agent: Agent) {
+    setSelectedAgent(agent);
+    setClientName(formatAgent(agent));
+    setShowClientList(false);
+  }
+
+  // A client must be chosen from the list before creating
+  const canCreate =
+    selectedAgent !== null &&
+    street.trim() !== "" &&
+    city.trim() !== "" &&
+    state.trim() !== "" &&
+    postcode !== "" &&
+    serviceItems.length > 0;
+
+  function toggleServiceItem(item: string) {
+    if (serviceItems.includes(item)) {
+      setServiceItems(serviceItems.filter((selected) => selected !== item));
+    } else {
+      setServiceItems([...serviceItems, item]);
+    }
+  }
+
+
+  const hasSchedule =
+    scheduleDate !== "" && startTime !== null && endTime !== null;
+
+  const scheduleText = hasSchedule
+    ? `${scheduleDate}   ${formatTime(startTime).replace(" ", "")} - ${formatTime(endTime).replace(" ", "")}`
+    : "";
+
+  function toDateTime(date: string, minutes: number) {
+    const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+    const minute = String(minutes % 60).padStart(2, "0");
+    return `${date}T${hour}:${minute}:00`;
+  }
+
+  async function handleCreate() {
+    setFormError("");
+    setSubmitting(true);
+
+    try {
+      const newListingCase = await createListingCase({
+        title: street,
+        description: street,
+        street: street,
+        city: city,
+        state: state,
+        postcode: Number(postcode),
+        longitude: 0,
+        latitude: 0,
+        price: 0,
+        bedrooms: 0,
+        bathrooms: 0,
+        garages: 0,
+        floorArea: 0,
+        propertyType: "House",
+        saleCategory: "ForSale",
+        agentId: selectedAgent ? selectedAgent.id : null,
+        serviceStaff: serviceStaff.trim() || null,
+        scheduleStart: hasSchedule ? toDateTime(scheduleDate, startTime) : null,
+        scheduleEnd: hasSchedule ? toDateTime(scheduleDate, endTime) : null,
+        hasPhotography: serviceItems.includes("Photography"),
+        hasFloorPlan: serviceItems.includes("Floor Plan"),
+        hasVideography: serviceItems.includes("Videography"),
+        hasVRTour: serviceItems.includes("VR Tour"),
+      });
+
+      navigate(`/listing-cases/${newListingCase.id}`);
+    } catch {
+      setShowConfirm(false);
+      setFormError("Could not create listing case.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className={styles.page}>
+      <Breadcrumb
+        items={[{ label: "Orders", to: "/dashboard" }, { label: "Create New Order" }]}
+      />
+
+      <form
+        className={styles.form}
+        onSubmit={(e) => {
+          e.preventDefault();
+          // Show the confirm box first, create only after confirming
+          setShowConfirm(true);
+        }}
+      >
+        <section>
+          <h2 className={styles.label}>Client name</h2>
+          <div className={styles.searchWrapper}>
+            <label className={styles.inputBox}>
+              <img src={searchIcon} alt="" width={20} height={20} />
+              <input
+                type="search"
+                placeholder="Search client name/email"
+                value={clientName}
+                onChange={(e) => handleClientChange(e.target.value)}
+                onFocus={() => setShowClientList(true)}
+                onBlur={() => setShowClientList(false)}
+              />
+            </label>
+
+            {showClientList && searchText !== "" && !selectedAgent && (
+              <ul className={styles.dropdown}>
+                {matchedAgents.length === 0 && (
+                  <li className={styles.noResult}>No client found</li>
+                )}
+
+                {matchedAgents.map((agent) => (
+                  <li key={agent.id}>
+                    {/* onMouseDown runs before the input's onBlur hides the list */}
+                    <button
+                      type="button"
+                      className={styles.dropdownItem}
+                      onMouseDown={() => handleSelectAgent(agent)}
+                    >
+                      {agent.agentFirstName} {agent.agentLastName} ({" "}
+                      <span className={styles.email}>{agent.email}</span> )
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button type="button" className={styles.linkButton}>
+            Create New Client
+          </button>
+        </section>
+
+        <section>
+          <h2 className={styles.label}>Property address</h2>
+          <label className={styles.inputBox}>
+            <img src={searchIcon} alt="" width={20} height={20} />
+            <input type="search" placeholder="Input the property address" />
+          </label>
+
+          <div className={styles.row}>
+            <label className={styles.inputBox}>
+              <input
+                type="text"
+                placeholder="Street"
+                value={street}
+                onChange={(e) => setStreet(e.target.value)}
+              />
+            </label>
+            <label className={styles.inputBox}>
+              <input
+                type="text"
+                placeholder="City"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </label>
+            <label className={styles.inputBox}>
+              <input
+                type="text"
+                placeholder="State"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+              />
+            </label>
+            <label className={styles.inputBox}>
+              <input
+                type="number"
+                placeholder="Postcode"
+                value={postcode}
+                onChange={(e) => setPostcode(e.target.value)}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h2 className={styles.label}>Schedule</h2>
+          <div className={styles.scheduleRow}>
+            <label className={styles.inputBox}>
+              <input
+                type="date"
+                value={scheduleDate}
+                onChange={(e) => setScheduleDate(e.target.value)}
+              />
+            </label>
+            <TimeRangePicker
+              startTime={startTime}
+              endTime={endTime}
+              onConfirm={(start, end) => {
+                setStartTime(start);
+                setEndTime(end);
+              }}
+            />
+          </div>
+        </section>
+
+        <section>
+          <h2 className={styles.label}>Service staff</h2>
+          <label className={`${styles.inputBox} ${styles.staffBox}`}>
+            <input
+              type="text"
+              placeholder="Staff"
+              value={serviceStaff}
+              onChange={(e) => setServiceStaff(e.target.value)}
+            />
+          </label>
+        </section>
+
+        <section>
+          <h2 className={styles.label}>Service items</h2>
+          <div className={styles.serviceItems}>
+            {serviceItemOptions.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={
+                  serviceItems.includes(item)
+                    ? `${styles.serviceItem} ${styles.serviceItemSelected}`
+                    : styles.serviceItem
+                }
+                onClick={() => toggleServiceItem(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {formError && <p className={styles.error}>{formError}</p>}
+
+        <button
+          type="submit"
+          className={styles.createButton}
+          disabled={!canCreate}
+        >
+          Create
+        </button>
+      </form>
+
+      {showConfirm && (
+        <OrderDetailsModal
+          clientName={clientName}
+          address={`${street}, ${city}, ${state}, ${postcode}`}
+          schedule={scheduleText}
+          serviceStaff={serviceStaff}
+          serviceItems={serviceItems}
+          submitting={submitting}
+          onClose={() => setShowConfirm(false)}
+          onConfirm={handleCreate}
+        />
+      )}
+    </main>
+  );
+}
+
+export default CreateListingCasePage;

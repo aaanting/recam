@@ -120,6 +120,16 @@
   position: relative;
 }
 
+.moreButton {
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  font-size: 18px;
+  font-weight: 700;
+  color: #000;
+  cursor: pointer;
+}
+
 .menu {
   position: absolute;
   right: 0;

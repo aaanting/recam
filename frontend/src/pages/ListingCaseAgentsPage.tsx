@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router";
 import { getListingCaseAgents } from "../services/listingCaseService";
 import AssignAgentModal from "../components/AssignAgentModal";
 
+import Breadcrumb from "../components/Breadcrumb";
+
 import type { Agent } from "../types/agent";
 
 function ListingCaseAgentsPage() {
@@ -43,13 +45,16 @@ function ListingCaseAgentsPage() {
 
   return (
     <main>
-      <p>
-        <Link to="/dashboard">Property </Link> &gt;{" "}
-        <Link to={`/listing-cases/${id}`}>Listing case</Link> &gt; Agents
-      </p>
+      <Breadcrumb
+        items={[
+          { label: "Orders", to: "/dashboard" },
+          { label: "Delivery", to: `/listing-cases/${id}/delivery` },
+          { label: "Agents" },
+        ]}
+      />
 
       <h2>Agents</h2>
-      <Link to={`/listing-cases/${id}`}>Back</Link>
+      <Link to={`/listing-cases/${id}/delivery`}>Back</Link>
 
       <div>
         <button type="button" onClick={() => setShowModal(true)}>

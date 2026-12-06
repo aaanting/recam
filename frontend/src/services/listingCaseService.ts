@@ -18,6 +18,14 @@ export type CreateListingCaseRequest = {
   floorArea: number;
   propertyType: string;
   saleCategory: string;
+  agentId: string | null;
+  serviceStaff: string | null;
+  scheduleStart: string | null;
+  scheduleEnd: string | null;
+  hasPhotography: boolean;
+  hasFloorPlan: boolean;
+  hasVideography: boolean;
+  hasVRTour: boolean;
 };
 
 export async function getListingCases(): Promise<ListingCase[]> {
@@ -36,7 +44,9 @@ export async function getListingCases(): Promise<ListingCase[]> {
   return await response.json();
 }
 
-export async function createListingCase(listingCase: CreateListingCaseRequest) {
+export async function createListingCase(
+  listingCase: CreateListingCaseRequest,
+): Promise<ListingCase> {
   const token = checkToken();
 
   const response = await fetch("/api/ListingCase", {
@@ -51,6 +61,9 @@ export async function createListingCase(listingCase: CreateListingCaseRequest) {
   if (!response.ok) {
     throw new Error("Failed to create listing case.");
   }
+
+  // The backend returns the new listing case, including its id
+  return await response.json();
 }
 
 export async function getListingCaseById(id: string): Promise<ListingCase> {

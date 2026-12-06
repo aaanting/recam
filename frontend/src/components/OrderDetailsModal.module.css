@@ -1,0 +1,101 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 50%);
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 890px;
+  padding: 52px 40px 66px;
+  border-radius: 12px;
+  background: white;
+}
+
+.closeButton {
+  position: absolute;
+  top: 28px;
+  right: 40px;
+  padding: 4px;
+  border: none;
+  background: none;
+  font-size: 22px;
+  color: #555;
+  cursor: pointer;
+}
+
+.title {
+  margin: 0 0 36px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #111;
+}
+
+.detailsBox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 40px;
+  padding: 36px 40px 38px;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+}
+
+.label {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+}
+
+.value {
+  margin: 0;
+  font-size: 16px;
+  color: #555;
+}
+
+/* Service item tags */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 28px;
+  border-radius: 2px;
+  background: #e3f0fb;
+  font-size: 14px;
+  color: #333;
+}
+
+/* 240px x 52px blue button */
+.createButton {
+  align-self: center;
+  width: 240px;
+  height: 52px;
+  margin-top: 40px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.createButton:disabled {
+  background: #c4c4c4;
+  cursor: not-allowed;
+}

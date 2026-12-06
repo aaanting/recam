@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 116px;
+  height: 32px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.scheduled {
+  background: #81baf0;
+}
+
+.pending {
+  background: #8dcae9;
+}
+
+.delivered {
+  background: #5dcf96;
+}

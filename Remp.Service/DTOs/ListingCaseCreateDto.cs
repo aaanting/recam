@@ -23,4 +23,16 @@ public class ListingCaseCreateDto
 	public SaleCategory SaleCategory { get; set; }
 	public ListcaseStatus ListcaseStatus { get; set; }
 
+	// order details
+	public string? AgentId { get; set; }
+	public string? ServiceStaff { get; set; }
+	public DateTime? ScheduleStart { get; set; }
+	public DateTime? ScheduleEnd { get; set; }
+
+	// service items
+	public bool HasPhotography { get; set; }
+	public bool HasFloorPlan { get; set; }
+	public bool HasVideography { get; set; }
+	public bool HasVRTour { get; set; }
+
 }

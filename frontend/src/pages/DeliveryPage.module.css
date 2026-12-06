@@ -1,0 +1,55 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 100px 48px;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 90px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  width: 188px;
+  height: 188px;
+  padding-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background: #ecf5f9;
+  font-size: 16px;
+  font-weight: 700;
+  color: #324361;
+  cursor: pointer;
+}
+
+.card:disabled {
+  background: #e6e6e6;
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.card:disabled img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.deliveryButton {
+  align-self: center;
+  width: 240px;
+  height: 52px;
+  margin-top: 280px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}

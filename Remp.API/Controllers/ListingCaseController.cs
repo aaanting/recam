@@ -6,6 +6,7 @@ using Remp.Service.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
 
 namespace Remp.API.Controllers
 {
@@ -14,10 +15,12 @@ namespace Remp.API.Controllers
     public class ListingCaseController : ControllerBase
     {
         private RempDbContext _dbContext;
+        private readonly IValidator<ListingCaseCreateDto> _createValidator;
 
-        public ListingCaseController(RempDbContext rempDb)
+        public ListingCaseController(RempDbContext rempDb, IValidator<ListingCaseCreateDto> createValidator)
         {
             _dbContext = rempDb;
+            _createValidator = createValidator;
         }
 
         [Authorize]
@@ -31,7 +34,10 @@ namespace Remp.API.Controllers
                 return Unauthorized();
             }
 
-            var query = _dbContext.ListingCases.Where(l => !l.IsDeleted);
+            // Include the assigned agents so the list can show the client name
+            var query = _dbContext.ListingCases
+                .Include(l => l.Agents)
+                .Where(l => !l.IsDeleted);
 
             if (User.IsInRole("Admin"))
             {
@@ -64,6 +70,12 @@ namespace Remp.API.Controllers
         [HttpPost]
         public ActionResult CreateListingCase([FromBody] ListingCaseCreateDto listingCaseCreateDto)
         {
+            var validation = _createValidator.Validate(listingCaseCreateDto);
+            if (!validation.IsValid)
+            {
+                return BadRequest(validation.Errors);
+            }
+
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
             {
@@ -93,9 +105,33 @@ namespace Remp.API.Controllers
                 FloorArea = listingCaseCreateDto.FloorArea,
                 PropertyType = listingCaseCreateDto.PropertyType,
                 SaleCategory = listingCaseCreateDto.SaleCategory,
-                UserId = userId
+                ServiceStaff = listingCaseCreateDto.ServiceStaff,
+                ScheduleStart = listingCaseCreateDto.ScheduleStart,
+                ScheduleEnd = listingCaseCreateDto.ScheduleEnd,
+                HasPhotography = listingCaseCreateDto.HasPhotography,
+                HasFloorPlan = listingCaseCreateDto.HasFloorPlan,
+                HasVideography = listingCaseCreateDto.HasVideography,
+                HasVRTour = listingCaseCreateDto.HasVRTour,
+                UserId = userId,
+                Agents = new List<Agent>()
             };
 
+            // assign the chosen client (agent) to the new listing case
+            if (!string.IsNullOrEmpty(listingCaseCreateDto.AgentId))
+            {
+                // the agent must belong to this admin's photography company
+                var agent = _dbContext.Agents.FirstOrDefault(a =>
+                    a.Id == listingCaseCreateDto.AgentId &&
+                    a.PhotographyCompanies.Any(c => c.Id == userId));
+                if (agent == null)
+                {
+                    return BadRequest("Agent not found");
+                }
+
+                listingCase.Agents.Add(agent);
+            }
+
+            // one SaveChanges saves the listing case and the agent link together
             _dbContext.ListingCases.Add(listingCase);
             _dbContext.SaveChanges();
             return Created($"GetListingCaseDetailsById/{listingCase.Id}", listingCase);

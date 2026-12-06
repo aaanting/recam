@@ -23,7 +23,18 @@ public class ListingCase
 	public bool IsDeleted { get; set; } = false;
 	public PropertyType PropertyType { get; set; }
 	public SaleCategory SaleCategory { get; set; }
-	public ListcaseStatus ListcaseStatus { get; set; } = Models.Enums.ListcaseStatus.Created;
+	public ListcaseStatus ListcaseStatus { get; set; } = Models.Enums.ListcaseStatus.Scheduled;
+
+	// order details
+	public string? ServiceStaff { get; set; }
+	public DateTime? ScheduleStart { get; set; }
+	public DateTime? ScheduleEnd { get; set; }
+
+	// service items
+	public bool HasPhotography { get; set; }
+	public bool HasFloorPlan { get; set; }
+	public bool HasVideography { get; set; }
+	public bool HasVRTour { get; set; }
 
 	// listingcase -- User N:1
 	public string UserId { get; set; }

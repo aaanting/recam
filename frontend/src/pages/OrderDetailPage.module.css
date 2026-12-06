@@ -1,0 +1,92 @@
+.page {
+  padding: 20px 100px 48px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  padding: 28px 30px 32px;
+  border: 1px solid #ccc;
+  border-radius: 18px;
+}
+
+.orderNumber {
+  margin: 0;
+  font-size: 18px;
+  color: #222;
+}
+
+.orderedOn {
+  margin: 2px 0 24px;
+  font-size: 11px;
+  color: #aaa;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 40px;
+}
+
+.label {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111;
+}
+
+.value {
+  margin: 0;
+  font-size: 16px;
+  color: #555;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 28px;
+  border-radius: 2px;
+  background: #e3f0fb;
+  font-size: 14px;
+  color: #333;
+}
+
+.editLink {
+  align-self: flex-end;
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deliveryButton {
+  align-self: center;
+  width: 240px;
+  height: 52px;
+  margin-top: 130px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}

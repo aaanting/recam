@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { getListingCases } from "../services/listingCaseService";
 import styles from "./AgentPropertyPage.module.css";
+import StatusBadge from "../components/StatusBadge";
 
 import type { ListingCase } from "../types/listingCase";
 
-const statusTabs = ["All", "Created", "Pending", "Delivered"];
+const statusTabs = ["All", "Scheduled", "Pending", "Delivered"];
 
 type AgentPropertyPageProps = {
   onLogout: () => void;
@@ -84,7 +85,7 @@ function AgentPropertyPage({ onLogout }: AgentPropertyPageProps) {
             !error &&
             shownListings.map((listing) => (
               <div key={listing.id}>
-                <p>{listing.listcaseStatus}</p>
+                <StatusBadge status={listing.listcaseStatus} />
                 <p>Property # {listing.id}</p>
                 <p>Created on {formatDate(listing.createdAt)}</p>
                 <h2>{formatAddress(listing)}</h2>
