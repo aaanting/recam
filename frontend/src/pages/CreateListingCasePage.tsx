@@ -14,6 +14,7 @@ import searchIcon from "../assets/search.svg";
 import dateIcon from "../assets/date-icon.svg";
 import staffIcon from "../assets/staff-icon.svg";
 import { serviceItemOptions } from "../constants/serviceItems";
+import ServiceIcon from "../components/ServiceIcon";
 import { useAddressSearch } from "../hooks/useAddressSearch";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./CreateListingCasePage.module.css";
@@ -441,13 +442,7 @@ function CreateListingCasePage() {
                 }
                 onClick={() => toggleServiceItem(item.name)}
               >
-                <span
-                  className={styles.serviceIcon}
-                  style={{
-                    maskImage: `url("${item.icon}")`,
-                    WebkitMaskImage: `url("${item.icon}")`,
-                  }}
-                />
+                <ServiceIcon icon={item.icon} size={18} />
                 {item.name}
               </button>
             ))}

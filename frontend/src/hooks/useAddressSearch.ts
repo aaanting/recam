@@ -77,7 +77,7 @@ export function useAddressSearch({
     setShowSuggestions(false);
 
     try {
-      const details = await getAddressDetails(address.placeId, sessionToken);
+      const details = await getAddressDetails(address, sessionToken);
       onSelect(details);
     } catch {
       onSelectError();
