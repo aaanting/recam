@@ -131,6 +131,10 @@ export async function assignAgentToListingCase(id: string, agentId: string) {
 }
 
 export type UpdateListingCaseRequest = {
+  street: string;
+  city: string;
+  state: string;
+  postcode: number;
   saleCategory: string;
   propertyType: string;
   bedrooms: number;

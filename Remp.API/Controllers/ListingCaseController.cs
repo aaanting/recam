@@ -160,6 +160,10 @@ namespace Remp.API.Controllers
                 return NotFound("Listing case not found");
             }
 
+            listingCase.Street = listingCaseUpdateDto.Street;
+            listingCase.City = listingCaseUpdateDto.City;
+            listingCase.State = listingCaseUpdateDto.State;
+            listingCase.Postcode = listingCaseUpdateDto.Postcode;
             listingCase.SaleCategory = listingCaseUpdateDto.SaleCategory;
             listingCase.PropertyType = listingCaseUpdateDto.PropertyType;
             listingCase.Bedrooms = listingCaseUpdateDto.Bedrooms;
