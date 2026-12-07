@@ -109,18 +109,6 @@
   cursor: pointer;
 }
 
-.serviceIcon {
-  width: 18px;
-  height: 18px;
-  background-color: #324361;
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-}
-
 .serviceItemSelected {
   border-color: #b3e5ff;
   background: #b3e5ff;

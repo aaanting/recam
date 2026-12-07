@@ -1,4 +1,5 @@
 import { serviceItemOptions } from "../constants/serviceItems";
+import ServiceTag from "./ServiceTag";
 import styles from "./OrderDetailsModal.module.css";
 
 type OrderDetailsModalProps = {
@@ -58,16 +59,7 @@ function OrderDetailsModal({
               {serviceItemOptions
                 .filter((option) => serviceItems.includes(option.name))
                 .map((option) => (
-                  <span key={option.name} className={styles.tag}>
-                    <span
-                      className={styles.tagIcon}
-                      style={{
-                        maskImage: `url("${option.icon}")`,
-                        WebkitMaskImage: `url("${option.icon}")`,
-                      }}
-                    />
-                    {option.name}
-                  </span>
+                  <ServiceTag key={option.name} name={option.name} icon={option.icon} />
                 ))}
             </div>
           </div>

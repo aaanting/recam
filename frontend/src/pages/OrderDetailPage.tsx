@@ -8,6 +8,7 @@ import { formatTime } from "../utils/formatTime";
 import StatusBadge from "../components/StatusBadge";
 import Breadcrumb from "../components/Breadcrumb";
 import { serviceItemOptions } from "../constants/serviceItems";
+import ServiceTag from "../components/ServiceTag";
 import styles from "./OrderDetailPage.module.css";
 
 import type { Agent } from "../types/agent";
@@ -118,16 +119,7 @@ function OrderDetailPage() {
               <h3 className={styles.label}>Service item</h3>
               <div className={styles.tags}>
                 {selectedServiceItems.map((option) => (
-                  <span key={option.name} className={styles.tag}>
-                    <span
-                      className={styles.tagIcon}
-                      style={{
-                        maskImage: `url("${option.icon}")`,
-                        WebkitMaskImage: `url("${option.icon}")`,
-                      }}
-                    />
-                    {option.name}
-                  </span>
+                  <ServiceTag key={option.name} name={option.name} icon={option.icon} />
                 ))}
               </div>
             </div>
