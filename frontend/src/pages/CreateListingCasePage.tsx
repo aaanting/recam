@@ -14,6 +14,7 @@ import searchIcon from "../assets/search.svg";
 import dateIcon from "../assets/date-icon.svg";
 import staffIcon from "../assets/staff-icon.svg";
 import { serviceItemOptions } from "../constants/serviceItems";
+import { useAddressSearch } from "../hooks/useAddressSearch";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./CreateListingCasePage.module.css";
 
@@ -39,6 +40,17 @@ function CreateListingCasePage() {
   const [formError, setFormError] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const addressSearch = useAddressSearch({
+    onSelect: (details) => {
+      setFormError("");
+      setStreet(details.street);
+      setCity(details.city);
+      setState(details.state);
+      setPostcode(details.postcode);
+    },
+    onSelectError: () => setFormError("Could not load the address details."),
+  });
 
   useEffect(() => {
     async function fetchCompanyAgents() {
@@ -298,10 +310,49 @@ function CreateListingCasePage() {
 
         <section>
           <h2 className={styles.label}>Property address</h2>
-          <label className={styles.inputBox}>
-            <img src={searchIcon} alt="" width={20} height={20} />
-            <input type="search" placeholder="Input the property address" />
-          </label>
+          <div className={styles.searchWrapper}>
+            <label className={styles.inputBox}>
+              <img src={searchIcon} alt="" width={20} height={20} />
+              <input
+                type="search"
+                placeholder="Input the property address"
+                value={addressSearch.searchText}
+                onChange={(e) => addressSearch.handleSearchChange(e.target.value)}
+                onFocus={addressSearch.handleSearchFocus}
+                onBlur={addressSearch.handleSearchBlur}
+              />
+            </label>
+
+            {addressSearch.showList && (
+              <ul className={styles.dropdown}>
+                {addressSearch.searching && addressSearch.suggestions.length === 0 && (
+                  <li className={styles.noResult}>Searching...</li>
+                )}
+
+                {!addressSearch.searching && addressSearch.searchError && (
+                  <li className={styles.noResult}>{addressSearch.searchError}</li>
+                )}
+
+                {!addressSearch.searching &&
+                  !addressSearch.searchError &&
+                  addressSearch.suggestions.length === 0 && (
+                    <li className={styles.noResult}>No address found</li>
+                  )}
+
+                {addressSearch.suggestions.map((address) => (
+                  <li key={address.placeId}>
+                    <button
+                      type="button"
+                      className={styles.dropdownItem}
+                      onMouseDown={() => addressSearch.handleSelectAddress(address)}
+                    >
+                      {address.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <div className={styles.row}>
             <label className={styles.inputBox}>

@@ -7,6 +7,10 @@ public class ListingCaseUpdateValidator : AbstractValidator<ListingCaseUpdateDto
 {
     public ListingCaseUpdateValidator()
     {
+        RuleFor(x => x.Street).NotEmpty();
+        RuleFor(x => x.City).NotEmpty();
+        RuleFor(x => x.State).NotEmpty();
+        RuleFor(x => x.Postcode).GreaterThan(0);
         RuleFor(x => x.SaleCategory).IsInEnum();
         RuleFor(x => x.PropertyType).IsInEnum();
         RuleFor(x => x.Bedrooms).GreaterThanOrEqualTo(0);

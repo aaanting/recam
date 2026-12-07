@@ -22,7 +22,7 @@
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   margin: 0 40px;
   padding: 36px 0 30px;
@@ -34,6 +34,12 @@
   font-size: 24px;
   font-weight: 700;
   color: #324361;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: #555;
 }
 
 .closeButton {
@@ -153,17 +159,37 @@
 .footer {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
-  padding: 36px 0 30px;
+  padding: 36px 40px 30px;
   border-top: 1px solid #eaeaea;
 }
 
+.footerButtons {
+  display: flex;
+  gap: 20px;
+}
+
+.cancelButton {
+  width: 122px;
+  height: 44px;
+  border: 2px solid #324361;
+  border-radius: 22px;
+  background: #fff;
+  color: #324361;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: #f3f5f8;
+}
+
 .saveButton {
-  width: 240px;
-  height: 52px;
+  width: 122px;
+  height: 44px;
   border: none;
-  border-radius: 6px;
+  border-radius: 22px;
   background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
   color: #fff;
   font-size: 16px;
@@ -179,4 +205,120 @@
 .error {
   margin: 0;
   color: #c62828;
+}
+
+.searchWrapper {
+  position: relative;
+  margin-bottom: 40px;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid #eaeaea;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.searchBox:focus-within {
+  border-color: #5ab4e5;
+}
+
+.searchBox input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 10px 30px;
+  list-style: none;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+}
+
+.suggestionItem {
+  width: 100%;
+  height: 56px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 16px;
+  color: #888;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestionItem:hover {
+  background: #f3f3f3;
+  color: #333;
+}
+
+.suggestionHint {
+  padding: 18px 12px;
+  font-size: 16px;
+  color: #999;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+}
+
+.field input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 2px;
+  font-size: 18px;
+  font-weight: 400;
+  color: #333;
+}
+
+.field input:focus {
+  border-color: #5ab4e5;
+  outline: none;
+}
+
+.addressRow {
+  display: grid;
+  grid-template-columns: minmax(0, 268fr) minmax(0, 450fr) minmax(0, 160fr);
+  gap: 10px;
+}
+
+.clearRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.clearButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+  text-decoration: underline;
+  cursor: pointer;
 }
