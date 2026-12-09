@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { getListingCaseById } from "../services/listingCaseService";
+import { getMedia } from "../services/mediaService";
 import photographyIcon from "../assets/photography-icon.svg";
 import floorPlanIcon from "../assets/floorplan-icon.svg";
 import videoIcon from "../assets/video-icon.svg";
@@ -8,16 +9,20 @@ import vrIcon from "../assets/vr-icon.svg";
 import propertyDetailsIcon from "../assets/property-details-icon.svg";
 import tickIcon from "../assets/tick.svg";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
+import UploadMediaModal from "../components/UploadMediaModal";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./DeliveryPage.module.css";
 
 import type { ListingCase } from "../types/listingCase";
+import type { MediaAsset } from "../types/media";
 
 function DeliveryPage() {
   const { id } = useParams();
   const [listing, setListing] = useState<ListingCase | null>(null);
+  const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
   const [error, setError] = useState("");
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
+  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
 
   useEffect(() => {
     async function fetchListing() {
@@ -29,7 +34,17 @@ function DeliveryPage() {
       }
     }
 
+    async function fetchMedia() {
+      try {
+        const data = await getMedia(Number(id));
+        setMediaAssets(data);
+      } catch {
+        setMediaAssets([]);
+      }
+    }
+
     fetchListing();
+    fetchMedia();
   }, [id]);
 
   if (error) {
@@ -48,8 +63,17 @@ function DeliveryPage() {
     listing.garages > 0 ||
     listing.floorArea > 0;
 
+  const photoCount = mediaAssets.filter((media) => media.mediaType === "Photo").length;
+
   const cards = [
-    { name: "Photography", icon: photographyIcon, enabled: listing.hasPhotography, completed: false },
+    {
+      name: "Photography",
+      icon: photographyIcon,
+      enabled: listing.hasPhotography,
+      completed: false,
+      count: photoCount,
+      onClick: () => setShowPhotoUpload(true),
+    },
     { name: "Floor Plan", icon: floorPlanIcon, enabled: listing.hasFloorPlan, completed: false },
     { name: "Videography", icon: videoIcon, enabled: listing.hasVideography, completed: false },
     { name: "VR Tour", icon: vrIcon, enabled: listing.hasVRTour, completed: false },
@@ -84,6 +108,9 @@ function DeliveryPage() {
             {card.completed && (
               <img src={tickIcon} alt="Completed" className={styles.tick} />
             )}
+            {card.count !== undefined && card.count > 0 && (
+              <span className={styles.countBadge}>{card.count}</span>
+            )}
             <img src={card.icon} alt="" width={40} height={40} />
             {card.name}
           </button>
@@ -101,6 +128,21 @@ function DeliveryPage() {
           onSaved={(updatedListing) => {
             setListing(updatedListing);
             setShowPropertyDetails(false);
+          }}
+        />
+      )}
+
+      {showPhotoUpload && (
+        <UploadMediaModal
+          title="Upload photography from computer"
+          dropText="Drop your images here to upload"
+          accept=".jpg,.jpeg,.png"
+          listingCaseId={listing.id}
+          mediaType="Photo"
+          onClose={() => setShowPhotoUpload(false)}
+          onUploaded={(uploaded) => {
+            setMediaAssets([...mediaAssets, ...uploaded]);
+            setShowPhotoUpload(false);
           }}
         />
       )}
