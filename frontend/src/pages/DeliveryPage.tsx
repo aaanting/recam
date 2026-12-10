@@ -16,13 +16,36 @@ import styles from "./DeliveryPage.module.css";
 import type { ListingCase } from "../types/listingCase";
 import type { MediaAsset } from "../types/media";
 
+type UploadType = "Photo" | "FloorPlan" | "Videography";
+
+const uploadSettings = {
+  Photo: {
+    title: "Upload photography from computer",
+    dropText: "Drop your images here to upload",
+    accept: ".jpg,.jpeg,.png",
+    multiple: true,
+  },
+  FloorPlan: {
+    title: "Upload floor plan from computer",
+    dropText: "Drop your floor plan here to upload",
+    accept: ".jpg,.jpeg,.png",
+    multiple: false,
+  },
+  Videography: {
+    title: "Upload videography from computer",
+    dropText: "Drop your video here to upload",
+    accept: ".mp4,.mov",
+    multiple: false,
+  },
+};
+
 function DeliveryPage() {
   const { id } = useParams();
   const [listing, setListing] = useState<ListingCase | null>(null);
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
   const [error, setError] = useState("");
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
-  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
+  const [uploadMediaType, setUploadMediaType] = useState<UploadType | null>(null);
 
   useEffect(() => {
     async function fetchListing() {
@@ -64,6 +87,8 @@ function DeliveryPage() {
     listing.floorArea > 0;
 
   const photoCount = mediaAssets.filter((media) => media.mediaType === "Photo").length;
+  const floorPlanCount = mediaAssets.filter((media) => media.mediaType === "FloorPlan").length;
+  const videoCount = mediaAssets.filter((media) => media.mediaType === "Videography").length;
 
   const cards = [
     {
@@ -72,10 +97,24 @@ function DeliveryPage() {
       enabled: listing.hasPhotography,
       completed: false,
       count: photoCount,
-      onClick: () => setShowPhotoUpload(true),
+      onClick: () => setUploadMediaType("Photo"),
     },
-    { name: "Floor Plan", icon: floorPlanIcon, enabled: listing.hasFloorPlan, completed: false },
-    { name: "Videography", icon: videoIcon, enabled: listing.hasVideography, completed: false },
+    {
+      name: "Floor Plan",
+      icon: floorPlanIcon,
+      enabled: listing.hasFloorPlan,
+      completed: false,
+      count: floorPlanCount,
+      onClick: () => setUploadMediaType("FloorPlan"),
+    },
+    {
+      name: "Videography",
+      icon: videoIcon,
+      enabled: listing.hasVideography,
+      completed: false,
+      count: videoCount,
+      onClick: () => setUploadMediaType("Videography"),
+    },
     { name: "VR Tour", icon: vrIcon, enabled: listing.hasVRTour, completed: false },
     {
       name: "Property details",
@@ -132,17 +171,18 @@ function DeliveryPage() {
         />
       )}
 
-      {showPhotoUpload && (
+      {uploadMediaType && (
         <UploadMediaModal
-          title="Upload photography from computer"
-          dropText="Drop your images here to upload"
-          accept=".jpg,.jpeg,.png"
+          title={uploadSettings[uploadMediaType].title}
+          dropText={uploadSettings[uploadMediaType].dropText}
+          accept={uploadSettings[uploadMediaType].accept}
+          multiple={uploadSettings[uploadMediaType].multiple}
           listingCaseId={listing.id}
-          mediaType="Photo"
-          onClose={() => setShowPhotoUpload(false)}
+          mediaType={uploadMediaType}
+          onClose={() => setUploadMediaType(null)}
           onUploaded={(uploaded) => {
             setMediaAssets([...mediaAssets, ...uploaded]);
-            setShowPhotoUpload(false);
+            setUploadMediaType(null);
           }}
         />
       )}

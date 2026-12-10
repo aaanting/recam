@@ -15,8 +15,10 @@ namespace Remp.API.Controllers
     public class MediaController : ControllerBase
     {
         private const long MaxImageSize = 20 * 1024 * 1024;
+        private const long MaxVideoSize = 500 * 1024 * 1024;
 
         private static readonly string[] ImageExtensions = { ".jpg", ".jpeg", ".png" };
+        private static readonly string[] VideoExtensions = { ".mp4", ".mov" };
 
         private readonly RempDbContext _dbContext;
         private readonly IFileStorageService _fileStorage;
@@ -29,6 +31,8 @@ namespace Remp.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost("ListingCase/{listingCaseId}/media")]
+        [RequestSizeLimit(MaxVideoSize + 10 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaxVideoSize + 10 * 1024 * 1024)]
         public async Task<ActionResult> UploadMedia(
             int listingCaseId,
             [FromForm] List<IFormFile> files,
@@ -52,9 +56,14 @@ namespace Remp.API.Controllers
                 return BadRequest("Please choose at least one file.");
             }
 
+            if (mediaType != MediaType.Photo && files.Count > 1)
+            {
+                return BadRequest("Only one file can be uploaded at a time for this media type.");
+            }
+
             foreach (var file in files)
             {
-                var error = ValidateFile(file);
+                var error = ValidateFile(file, mediaType);
                 if (error != null)
                 {
                     return BadRequest(error);
@@ -145,7 +154,7 @@ namespace Remp.API.Controllers
             return Ok(result);
         }
 
-        private static string? ValidateFile(IFormFile file)
+        private static string? ValidateFile(IFormFile file, MediaType mediaType)
         {
             if (file.Length == 0)
             {
@@ -153,6 +162,22 @@ namespace Remp.API.Controllers
             }
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            if (mediaType == MediaType.Videography)
+            {
+                if (!VideoExtensions.Contains(extension))
+                {
+                    return $"{file.FileName} must be an MP4 or MOV video.";
+                }
+
+                if (file.Length > MaxVideoSize)
+                {
+                    return $"{file.FileName} is too large. The limit is 500 MB.";
+                }
+
+                return null;
+            }
+
             if (!ImageExtensions.Contains(extension))
             {
                 return $"{file.FileName} must be a JPG or PNG image.";

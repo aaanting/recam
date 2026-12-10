@@ -12,6 +12,7 @@ type UploadMediaModalProps = {
   title: string;
   dropText: string;
   accept: string;
+  multiple: boolean;
   listingCaseId: number;
   mediaType: MediaType;
   onClose: () => void;
@@ -22,6 +23,7 @@ function UploadMediaModal({
   title,
   dropText,
   accept,
+  multiple,
   listingCaseId,
   mediaType,
   onClose,
@@ -32,6 +34,7 @@ function UploadMediaModal({
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const isVideo = mediaType === "Videography";
 
   function isAccepted(file: File) {
     const extension = "." + file.name.split(".").pop()?.toLowerCase();
@@ -47,7 +50,16 @@ function UploadMediaModal({
       .filter(isAccepted)
       .map((file) => ({ file: file, previewUrl: URL.createObjectURL(file) }));
 
-    setSelectedFiles([...selectedFiles, ...newFiles]);
+    if (multiple) {
+      setSelectedFiles([...selectedFiles, ...newFiles]);
+      return;
+    }
+
+    if (newFiles.length > 0) {
+      selectedFiles.forEach((selected) => URL.revokeObjectURL(selected.previewUrl));
+      newFiles.slice(1).forEach((selected) => URL.revokeObjectURL(selected.previewUrl));
+      setSelectedFiles([newFiles[0]]);
+    }
   }
 
   function removeFile(index: number) {
@@ -117,7 +129,7 @@ function UploadMediaModal({
               ref={fileInputRef}
               type="file"
               accept={accept}
-              multiple
+              multiple={multiple}
               className={styles.fileInput}
               onChange={(e) => {
                 addFiles(e.target.files);
@@ -131,7 +143,11 @@ function UploadMediaModal({
               {selectedFiles.map((selected, index) => (
                 <div key={selected.previewUrl} className={styles.previewItem}>
                   <div className={styles.preview}>
-                    <img src={selected.previewUrl} alt={selected.file.name} />
+                    {isVideo ? (
+                      <video src={selected.previewUrl} muted />
+                    ) : (
+                      <img src={selected.previewUrl} alt={selected.file.name} />
+                    )}
                     <button
                       type="button"
                       className={styles.removeButton}
@@ -149,7 +165,7 @@ function UploadMediaModal({
 
         <div className={styles.footer}>
           <div className={styles.count}>
-            <strong>{selectedFiles.length}</strong> images
+            <strong>{selectedFiles.length}</strong> {isVideo ? "videos" : "images"}
           </div>
           {uploadError && <p className={styles.error}>{uploadError}</p>}
           <button
