@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { getListingCaseById } from "../services/listingCaseService";
+import { getListingCaseById, updateListingCaseStatus } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import photographyIcon from "../assets/photography-icon.svg";
 import floorPlanIcon from "../assets/floorplan-icon.svg";
@@ -48,6 +48,8 @@ function DeliveryPage() {
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
   const [uploadMediaType, setUploadMediaType] = useState<UploadType | null>(null);
   const [showVrTour, setShowVrTour] = useState(false);
+  const [delivering, setDelivering] = useState(false);
+  const [deliveryError, setDeliveryError] = useState("");
 
   useEffect(() => {
     async function fetchListing() {
@@ -135,6 +137,25 @@ function DeliveryPage() {
     },
   ];
 
+  const isScheduled = listing.listcaseStatus === "Scheduled";
+  const allMediaUploaded = cards
+    .filter((card) => card.enabled && card.count !== undefined)
+    .every((card) => (card.count ?? 0) > 0);
+
+  async function handleDelivery() {
+    setDelivering(true);
+    setDeliveryError("");
+
+    try {
+      const updatedListing = await updateListingCaseStatus(Number(id), "Pending");
+      setListing(updatedListing);
+    } catch {
+      setDeliveryError("Delivery failed. Please try again.");
+    }
+
+    setDelivering(false);
+  }
+
   return (
     <main className={styles.page}>
       <Breadcrumb
@@ -166,9 +187,15 @@ function DeliveryPage() {
         ))}
       </div>
 
-      <button type="button" className={styles.deliveryButton}>
-        Delivery
+      <button
+        type="button"
+        className={styles.deliveryButton}
+        disabled={!isScheduled || !allMediaUploaded || delivering}
+        onClick={handleDelivery}
+      >
+        {delivering ? "Delivering..." : isScheduled ? "Delivery" : "Delivered"}
       </button>
+      {deliveryError && <p className={styles.deliveryError}>{deliveryError}</p>}
 
       {showPropertyDetails && (
         <PropertyDetailsModal

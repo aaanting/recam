@@ -80,3 +80,15 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+.deliveryButton:disabled {
+  background: #c4c4c4;
+  cursor: not-allowed;
+}
+
+.deliveryError {
+  align-self: center;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #e5484d;
+}

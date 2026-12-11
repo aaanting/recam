@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Remp.DataAccess.Data;
 using Remp.Models.Entities;
+using Remp.Models.Enums;
 using Remp.Service.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
@@ -171,6 +172,68 @@ namespace Remp.API.Controllers
             listingCase.Garages = listingCaseUpdateDto.Garages;
             listingCase.FloorArea = listingCaseUpdateDto.FloorArea;
 
+            _dbContext.SaveChanges();
+            return Ok(listingCase);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{listingCaseId}/status")]
+        public ActionResult UpdateStatus(int listingCaseId, [FromBody] ListingCaseStatusUpdateDto statusDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .Include(l => l.MediaAssets)
+                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var isNextStep =
+                (listingCase.ListcaseStatus == ListcaseStatus.Scheduled && statusDto.Status == ListcaseStatus.Pending) ||
+                (listingCase.ListcaseStatus == ListcaseStatus.Pending && statusDto.Status == ListcaseStatus.Delivered);
+            if (!isNextStep)
+            {
+                return BadRequest($"Cannot change status from {listingCase.ListcaseStatus} to {statusDto.Status}.");
+            }
+
+            if (statusDto.Status == ListcaseStatus.Pending)
+            {
+                var uploadedTypes = listingCase.MediaAssets
+                    .Where(m => !m.IsDeleted)
+                    .Select(m => m.MediaType)
+                    .ToList();
+
+                var missing = new List<string>();
+                if (listingCase.HasPhotography && !uploadedTypes.Contains(MediaType.Photo))
+                {
+                    missing.Add("Photography");
+                }
+                if (listingCase.HasFloorPlan && !uploadedTypes.Contains(MediaType.FloorPlan))
+                {
+                    missing.Add("Floor Plan");
+                }
+                if (listingCase.HasVideography && !uploadedTypes.Contains(MediaType.Videography))
+                {
+                    missing.Add("Videography");
+                }
+                if (listingCase.HasVRTour && !uploadedTypes.Contains(MediaType.VRTour))
+                {
+                    missing.Add("VR Tour");
+                }
+
+                if (missing.Count > 0)
+                {
+                    return BadRequest($"Please upload media for: {string.Join(", ", missing)}.");
+                }
+            }
+
+            listingCase.ListcaseStatus = statusDto.Status;
             _dbContext.SaveChanges();
             return Ok(listingCase);
         }
