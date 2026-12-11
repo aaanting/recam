@@ -201,3 +201,25 @@ export async function updateOrderDetails(
 
   return await response.json();
 }
+
+export async function updateListingCaseStatus(
+  id: number,
+  status: string,
+): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ status: status }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update status.");
+  }
+
+  return await response.json();
+}

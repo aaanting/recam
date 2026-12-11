@@ -1,0 +1,63 @@
+import type { MediaAsset, MediaType } from "../types/media";
+import { checkToken } from "./authService";
+
+export async function uploadMedia(
+  listingCaseId: number,
+  mediaType: MediaType,
+  files: File[],
+): Promise<MediaAsset[]> {
+  const token = checkToken();
+
+  const formData = new FormData();
+  files.forEach((file) => formData.append("files", file));
+  formData.append("mediaType", mediaType);
+
+  const response = await fetch(`/api/ListingCase/${listingCaseId}/media`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to upload media.");
+  }
+
+  return await response.json();
+}
+
+export async function getMedia(listingCaseId: number): Promise<MediaAsset[]> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${listingCaseId}/media`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to load media.");
+  }
+
+  return await response.json();
+}
+
+export async function addVrTour(listingCaseId: number, url: string): Promise<MediaAsset> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${listingCaseId}/vr-tour`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ url: url }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to add VR tour.");
+  }
+
+  return await response.json();
+}

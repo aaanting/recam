@@ -38,6 +38,24 @@
   height: 40px;
 }
 
+.countBadge {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: #0085ca;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .card:disabled {
   background: #e6e6e6;
   color: #ccc;
@@ -61,4 +79,16 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.deliveryButton:disabled {
+  background: #c4c4c4;
+  cursor: not-allowed;
+}
+
+.deliveryError {
+  align-self: center;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #e5484d;
 }
