@@ -1,0 +1,205 @@
+.page {
+  min-height: 100vh;
+  background: #fff;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 120px;
+  background: #fff;
+}
+
+.backButton {
+  border: none;
+  background: none;
+  font-size: 24px;
+  color: #324361;
+  cursor: pointer;
+}
+
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #1caef9, #0e98e0);
+  font-size: 13px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.toolbarRight {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.outlineButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 14px;
+  border: 2px solid #324361;
+  border-radius: 40px;
+  background: #fff;
+  font-size: 13px;
+  color: #202e47;
+  cursor: pointer;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 59% 41%;
+  grid-template-rows: 520px;
+  border-bottom: 8px solid #f3f3f3;
+}
+
+.heroImage {
+  overflow: hidden;
+  background: #e6e6e6;
+}
+
+.heroImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #2a0a04;
+  color: #fff;
+}
+
+.category {
+  padding: 4px 10px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 18px;
+  color: #fff;
+  border-radius: 5px;
+  font-family:
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+.street {
+  margin: 0;
+  font-family: "Abhaya Libre", serif;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 120%;
+  text-align: center;
+  color: #fff;
+}
+
+.suburb {
+  margin: 0;
+  font-family:
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 120%;
+  text-align: center;
+  color: #fff;
+}
+
+.stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 60px;
+  font-size: 13px;
+  color: #ccc;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 60px 120px;
+  border-bottom: 8px solid #f3f3f3;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: "Abhaya Libre", serif;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 120%;
+  letter-spacing: 0;
+  text-align: center;
+  color: #2f2f2f;
+}
+
+.placeholder {
+  margin: 0;
+  font-size: 16px;
+  color: #6f809e;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 1000px;
+}
+
+.photoGrid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.wideMedia {
+  width: 100%;
+  max-width: 800px;
+}
+
+.vrFrame {
+  width: 100%;
+  max-width: 1000px;
+  height: 560px;
+  border: none;
+}
+
+.addLink {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family:
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 16px;
+  color: #324361;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: bold;
+}

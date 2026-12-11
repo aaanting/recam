@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { getListingCases } from "../services/listingCaseService";
 import StatusBadge from "../components/StatusBadge";
 import ServiceTag from "../components/ServiceTag";
@@ -15,6 +16,7 @@ type AgentPropertyPageProps = {
 };
 
 function AgentPropertyPage({ onLogout }: AgentPropertyPageProps) {
+  const navigate = useNavigate();
   const [listings, setListings] = useState<ListingCase[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -148,7 +150,11 @@ function AgentPropertyPage({ onLogout }: AgentPropertyPageProps) {
                 </div>
 
                 <div className={styles.detailsRow}>
-                  <button type="button" className={styles.detailsLink}>
+                  <button
+                    type="button"
+                    className={styles.detailsLink}
+                    onClick={() => navigate(`/my-property/${listing.id}`)}
+                  >
                     View order details »
                   </button>
                 </div>
