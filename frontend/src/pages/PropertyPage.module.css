@@ -3,10 +3,13 @@
   background: #fff;
 }
 
-.toolbar {
+.stickyHeader {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.toolbar {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -14,11 +17,41 @@
   background: #fff;
 }
 
+.sectionNav {
+  display: flex;
+  gap: 10px;
+  padding: 6px 120px;
+  background: rgb(255 255 255 / 70%);
+  backdrop-filter: blur(6px);
+}
+
+.navItem {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font-family:
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 120%;
+  text-align: center;
+  color: #2f2f2f;
+  cursor: pointer;
+}
+
+.navItemActive {
+  background: #fff;
+}
+
 .backButton {
+  display: flex;
+  padding: 0;
   border: none;
   background: none;
-  font-size: 24px;
-  color: #324361;
   cursor: pointer;
 }
 
@@ -45,15 +78,22 @@
 .outlineButton {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 14px;
+  justify-content: center;
+  gap: 10px;
+  width: 104px;
+  height: 36px;
+  padding: 10px 20px;
   border: 2px solid #324361;
   border-radius: 40px;
   background: #fff;
-  font-size: 13px;
+  font-size: 16px;
   color: #202e47;
   cursor: pointer;
+  font-family:
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }
 
 .hero {
@@ -143,6 +183,7 @@
   gap: 24px;
   padding: 60px 120px;
   border-bottom: 8px solid #f3f3f3;
+  scroll-margin-top: 110px;
 }
 
 .sectionTitle {
