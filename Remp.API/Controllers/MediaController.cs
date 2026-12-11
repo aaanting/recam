@@ -16,6 +16,7 @@ namespace Remp.API.Controllers
     {
         private const long MaxImageSize = 20 * 1024 * 1024;
         private const long MaxVideoSize = 500 * 1024 * 1024;
+        private const long MaxVrTourSize = 100 * 1024 * 1024;
 
         private static readonly string[] ImageExtensions = { ".jpg", ".jpeg", ".png" };
         private static readonly string[] VideoExtensions = { ".mp4", ".mov" };
@@ -107,6 +108,53 @@ namespace Remp.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpPost("ListingCase/{listingCaseId}/vr-tour")]
+        public ActionResult<MediaAssetDto> AddVrTour(int listingCaseId, VrTourCreateDto vrTour)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCaseExists = _dbContext.ListingCases
+                .Any(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+            if (!listingCaseExists)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var isValidUrl = Uri.TryCreate(vrTour.Url, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+            if (!isValidUrl)
+            {
+                return BadRequest("Please enter a valid VR tour link starting with http:// or https://.");
+            }
+
+            var mediaAsset = new MediaAsset
+            {
+                MediaType = MediaType.VRTour,
+                MediaUrl = vrTour.Url,
+                UploadedAt = DateTime.Now,
+                ListingCaseId = listingCaseId,
+                UserId = userId
+            };
+
+            _dbContext.MediaAssets.Add(mediaAsset);
+            _dbContext.SaveChanges();
+
+            return Ok(new MediaAssetDto
+            {
+                Id = mediaAsset.Id,
+                MediaType = mediaAsset.MediaType,
+                MediaUrl = mediaAsset.MediaUrl,
+                UploadedAt = mediaAsset.UploadedAt,
+                IsSelect = mediaAsset.IsSelect,
+                IsHero = mediaAsset.IsHero
+            });
+        }
+
         [Authorize(Roles = "Admin,Agent")]
         [HttpGet("ListingCase/{listingCaseId}/media")]
         public ActionResult<IEnumerable<MediaAssetDto>> GetMedia(int listingCaseId)
@@ -162,6 +210,21 @@ namespace Remp.API.Controllers
             }
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            if (mediaType == MediaType.VRTour)
+            {
+                if (extension != ".glb")
+                {
+                    return $"{file.FileName} must be a GLB file.";
+                }
+
+                if (file.Length > MaxVrTourSize)
+                {
+                    return $"{file.FileName} is too large. The limit is 100 MB.";
+                }
+
+                return null;
+            }
 
             if (mediaType == MediaType.Videography)
             {

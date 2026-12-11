@@ -10,6 +10,7 @@ import propertyDetailsIcon from "../assets/property-details-icon.svg";
 import tickIcon from "../assets/tick.svg";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import UploadMediaModal from "../components/UploadMediaModal";
+import VrTourModal from "../components/VrTourModal";
 import Breadcrumb from "../components/Breadcrumb";
 import styles from "./DeliveryPage.module.css";
 
@@ -46,6 +47,7 @@ function DeliveryPage() {
   const [error, setError] = useState("");
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
   const [uploadMediaType, setUploadMediaType] = useState<UploadType | null>(null);
+  const [showVrTour, setShowVrTour] = useState(false);
 
   useEffect(() => {
     async function fetchListing() {
@@ -89,6 +91,7 @@ function DeliveryPage() {
   const photoCount = mediaAssets.filter((media) => media.mediaType === "Photo").length;
   const floorPlanCount = mediaAssets.filter((media) => media.mediaType === "FloorPlan").length;
   const videoCount = mediaAssets.filter((media) => media.mediaType === "Videography").length;
+  const vrTourCount = mediaAssets.filter((media) => media.mediaType === "VRTour").length;
 
   const cards = [
     {
@@ -115,7 +118,14 @@ function DeliveryPage() {
       count: videoCount,
       onClick: () => setUploadMediaType("Videography"),
     },
-    { name: "VR Tour", icon: vrIcon, enabled: listing.hasVRTour, completed: false },
+    {
+      name: "VR Tour",
+      icon: vrIcon,
+      enabled: listing.hasVRTour,
+      completed: false,
+      count: vrTourCount,
+      onClick: () => setShowVrTour(true),
+    },
     {
       name: "Property details",
       icon: propertyDetailsIcon,
@@ -183,6 +193,17 @@ function DeliveryPage() {
           onUploaded={(uploaded) => {
             setMediaAssets([...mediaAssets, ...uploaded]);
             setUploadMediaType(null);
+          }}
+        />
+      )}
+
+      {showVrTour && (
+        <VrTourModal
+          listingCaseId={listing.id}
+          onClose={() => setShowVrTour(false)}
+          onAdded={(added) => {
+            setMediaAssets([...mediaAssets, ...added]);
+            setShowVrTour(false);
           }}
         />
       )}

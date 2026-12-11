@@ -42,3 +42,22 @@ export async function getMedia(listingCaseId: number): Promise<MediaAsset[]> {
 
   return await response.json();
 }
+
+export async function addVrTour(listingCaseId: number, url: string): Promise<MediaAsset> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${listingCaseId}/vr-tour`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ url: url }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to add VR tour.");
+  }
+
+  return await response.json();
+}
