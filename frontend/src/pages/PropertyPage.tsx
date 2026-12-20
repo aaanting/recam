@@ -21,6 +21,12 @@ import styles from "./PropertyPage.module.css";
 import type { ListingCase } from "../types/listingCase";
 import type { MediaAsset } from "../types/media";
 
+const saleCategoryText: Record<string, string> = {
+  ForSale: "for Sale",
+  ForRent: "for Rent",
+  Auction: "for Auction",
+};
+
 function PropertyPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -389,7 +395,7 @@ function PropertyPage() {
         </div>
         <div className={styles.heroInfo}>
           <span className={styles.category}>
-            {listing.propertyType} for {listing.saleCategory}
+            {listing.propertyType} {saleCategoryText[listing.saleCategory]}
           </span>
           <h1 className={styles.street}>{listing.street}</h1>
           <p className={styles.suburb}>
