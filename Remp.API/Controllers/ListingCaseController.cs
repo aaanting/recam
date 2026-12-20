@@ -138,7 +138,7 @@ namespace Remp.API.Controllers
             return Created($"GetListingCaseDetailsById/{listingCase.Id}", listingCase);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Agent")]
         [HttpPut("{listingCaseId}")]
         public ActionResult UpdateListingCase(int listingCaseId, [FromBody] ListingCaseUpdateDto listingCaseUpdateDto)
         {
@@ -155,7 +155,8 @@ namespace Remp.API.Controllers
             }
 
             var listingCase = _dbContext.ListingCases
-                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");

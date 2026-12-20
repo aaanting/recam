@@ -4,6 +4,7 @@ import { getListingCaseById } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
 import DescriptionModal from "../components/DescriptionModal";
+import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
@@ -28,6 +29,7 @@ function PropertyPage() {
   const [activeSection, setActiveSection] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [showDescriptionModal, setShowDescriptionModal] = useState(false);
+  const [showPropertyDetails, setShowPropertyDetails] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -375,7 +377,10 @@ function PropertyPage() {
               {listing.floorArea} m²
             </div>
           </div>
-          {isEditing && renderEditOverlay("Edit", "Add property details")}
+          {isEditing &&
+            renderEditOverlay("Edit", "Add property details", () =>
+              setShowPropertyDetails(true),
+            )}
         </div>
       </section>
 
@@ -429,6 +434,17 @@ function PropertyPage() {
           onSaved={(updatedListing) => {
             setListing(updatedListing);
             setShowDescriptionModal(false);
+          }}
+        />
+      )}
+
+      {showPropertyDetails && (
+        <PropertyDetailsModal
+          listing={listing}
+          onClose={() => setShowPropertyDetails(false)}
+          onSaved={(updatedListing) => {
+            setListing(updatedListing);
+            setShowPropertyDetails(false);
           }}
         />
       )}
