@@ -194,6 +194,40 @@ namespace Remp.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("media/{mediaId}/hero")]
+        public ActionResult SetHero(int mediaId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var mediaAsset = _dbContext.MediaAssets
+                .FirstOrDefault(m => m.Id == mediaId && !m.IsDeleted
+                    && m.MediaType != MediaType.VRTour
+                    && !m.ListingCase.IsDeleted
+                    && (m.ListingCase.UserId == userId || m.ListingCase.Agents.Any(a => a.Id == userId)));
+            if (mediaAsset == null)
+            {
+                return NotFound("Media not found");
+            }
+
+            var oldHeroes = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == mediaAsset.ListingCaseId && m.IsHero)
+                .ToList();
+            foreach (var oldHero in oldHeroes)
+            {
+                oldHero.IsHero = false;
+            }
+
+            mediaAsset.IsHero = true;
+            _dbContext.SaveChanges();
+
+            return NoContent();
+        }
+
         private static string? ValidateFile(IFormFile file, MediaType mediaType)
         {
             if (file.Length == 0)

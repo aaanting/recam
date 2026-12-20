@@ -5,6 +5,7 @@ import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
 import DescriptionModal from "../components/DescriptionModal";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
+import HeroMediaModal from "../components/HeroMediaModal";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
@@ -37,6 +38,8 @@ function PropertyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDescriptionModal, setShowDescriptionModal] = useState(false);
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
+  const [showHeroModal, setShowHeroModal] = useState(false);
+  const [showSavedToast, setShowSavedToast] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
     "description",
@@ -113,7 +116,8 @@ function PropertyPage() {
     (media) => media.mediaType === "Videography",
   );
   const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
-  const cover = photos.find((photo) => photo.isHero) ?? photos[0];
+  const heroOptions = [...videos, ...floorPlans, ...photos];
+  const cover = heroOptions.find((media) => media.isHero) ?? heroOptions[0];
 
   const sections = [
     {
@@ -304,6 +308,11 @@ function PropertyPage() {
     );
   }
 
+  function showSaved() {
+    setShowSavedToast(true);
+    setTimeout(() => setShowSavedToast(false), 3000);
+  }
+
   function toggleHidden(sectionId: string) {
     if (hiddenSections.includes(sectionId)) {
       setHiddenSections(hiddenSections.filter((id) => id !== sectionId));
@@ -386,11 +395,17 @@ function PropertyPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroImage}>
-          {cover && <img src={cover.mediaUrl} alt="Cover" />}
+          {cover?.mediaType === "Videography" && (
+            <video src={cover.mediaUrl} autoPlay muted loop />
+          )}
+          {cover && cover.mediaType !== "Videography" && (
+            <img src={cover.mediaUrl} alt="Cover" />
+          )}
           {isEditing &&
             renderEditOverlay(
               "Edit",
               "Select a cover media to be displayed on the first page",
+              () => setShowHeroModal(true),
             )}
         </div>
         <div className={styles.heroInfo}>
@@ -509,6 +524,31 @@ function PropertyPage() {
             setShowPropertyDetails(false);
           }}
         />
+      )}
+
+      {showHeroModal && cover && (
+        <HeroMediaModal
+          mediaList={heroOptions}
+          currentHeroId={cover.id}
+          onClose={() => setShowHeroModal(false)}
+          onSaved={(heroId) => {
+            setMediaAssets(
+              mediaAssets.map((media) => ({
+                ...media,
+                isHero: media.id === heroId,
+              })),
+            );
+            setShowHeroModal(false);
+            showSaved();
+          }}
+        />
+      )}
+
+      {showSavedToast && (
+        <div className={styles.toast} role="status">
+          <span className={styles.toastIcon}>✓</span>
+          Saved successfully!
+        </div>
       )}
     </main>
   );

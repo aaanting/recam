@@ -43,7 +43,10 @@ export async function getMedia(listingCaseId: number): Promise<MediaAsset[]> {
   return await response.json();
 }
 
-export async function addVrTour(listingCaseId: number, url: string): Promise<MediaAsset> {
+export async function addVrTour(
+  listingCaseId: number,
+  url: string,
+): Promise<MediaAsset> {
   const token = checkToken();
 
   const response = await fetch(`/api/ListingCase/${listingCaseId}/vr-tour`, {
@@ -60,4 +63,19 @@ export async function addVrTour(listingCaseId: number, url: string): Promise<Med
   }
 
   return await response.json();
+}
+
+export async function setHeroMedia(mediaId: number): Promise<void> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/media/${mediaId}/hero`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to set hero media.");
+  }
 }
