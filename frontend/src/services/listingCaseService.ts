@@ -223,3 +223,25 @@ export async function updateListingCaseStatus(
 
   return await response.json();
 }
+
+export async function updateListingCaseDescription(
+  id: number,
+  description: string,
+): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/description`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ description: description }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update description.");
+  }
+
+  return await response.json();
+}

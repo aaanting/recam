@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { getListingCaseById } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
+import DescriptionModal from "../components/DescriptionModal";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
@@ -26,6 +27,7 @@ function PropertyPage() {
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [showDescriptionModal, setShowDescriptionModal] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -104,12 +106,22 @@ function PropertyPage() {
       content: (
         <>
           <h2 className={styles.sectionTitle}>Property Description</h2>
-          <p className={styles.placeholder}>
-            Please add property description here
-          </p>
-          <button type="button" className={styles.addLink}>
-            Click to add
-          </button>
+          {listing.description ? (
+            <p className={styles.description}>{listing.description}</p>
+          ) : (
+            <>
+              <p className={styles.placeholder}>
+                Please add property description here
+              </p>
+              <button
+                type="button"
+                className={styles.addLink}
+                onClick={() => setShowDescriptionModal(true)}
+              >
+                Click to add
+              </button>
+            </>
+          )}
         </>
       ),
     },
@@ -236,11 +248,15 @@ function PropertyPage() {
 
   const visibleSections = sections.filter((section) => section.show);
 
-  function renderEditOverlay(buttonText: string, hint: string) {
+  function renderEditOverlay(
+    buttonText: string,
+    hint: string,
+    onClick?: () => void,
+  ) {
     return (
       <div className={styles.editOverlay}>
         {buttonText && (
-          <button type="button" className={styles.editButton}>
+          <button type="button" className={styles.editButton} onClick={onClick}>
             {buttonText === "Edit" && (
               <img src={penIcon} alt="" width={14} height={14} />
             )}
@@ -368,7 +384,13 @@ function PropertyPage() {
           {section.content}
           {isEditing && (
             <>
-              {renderEditOverlay(section.editButton, section.editHint)}
+              {renderEditOverlay(
+                section.editButton,
+                section.editHint,
+                section.id === "description"
+                  ? () => setShowDescriptionModal(true)
+                  : undefined,
+              )}
               <div className={styles.sectionControls}>
                 <button
                   type="button"
@@ -398,6 +420,18 @@ function PropertyPage() {
           )}
         </section>
       ))}
+
+      {showDescriptionModal && (
+        <DescriptionModal
+          listingCaseId={listing.id}
+          initialText={listing.description ?? ""}
+          onClose={() => setShowDescriptionModal(false)}
+          onSaved={(updatedListing) => {
+            setListing(updatedListing);
+            setShowDescriptionModal(false);
+          }}
+        />
+      )}
     </main>
   );
 }

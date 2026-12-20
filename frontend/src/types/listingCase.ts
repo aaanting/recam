@@ -2,6 +2,7 @@ import type { Agent } from "./agent";
 
 export type ListingCase = {
   id: number;
+  description: string | null;
   propertyType: string;
   saleCategory: string;
   bedrooms: number;

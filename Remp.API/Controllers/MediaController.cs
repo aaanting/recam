@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Remp.DataAccess.Data;
 using Remp.Models.Entities;
 using Remp.Models.Enums;
@@ -166,21 +165,14 @@ namespace Remp.API.Controllers
             }
 
             var listingCase = _dbContext.ListingCases
-                .Include(l => l.Agents)
-                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted);
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");
             }
 
-            var isOwner = listingCase.UserId == userId;
-            var isAssignedAgent = listingCase.Agents.Any(a => a.Id == userId);
-            if (!isOwner && !isAssignedAgent)
-            {
-                return NotFound("Listing case not found");
-            }
-
-            if (!isOwner && listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
+            if (listingCase.UserId != userId && listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
             {
                 return Ok(new List<MediaAssetDto>());
             }

@@ -301,3 +301,12 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.description {
+  max-width: 800px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 160%;
+  color: #324361;
+  white-space: pre-line;
+}
