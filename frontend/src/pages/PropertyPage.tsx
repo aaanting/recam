@@ -23,6 +23,8 @@ import styles from "./PropertyPage.module.css";
 import type { ListingCase } from "../types/listingCase";
 import type { MediaAsset } from "../types/media";
 
+const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
 const saleCategoryText: Record<string, string> = {
   ForSale: "for Sale",
   ForRent: "for Rent",
@@ -253,6 +255,15 @@ function PropertyPage() {
             {listing.street}, {listing.city}, {listing.state},{" "}
             {listing.postcode}
           </p>
+          <iframe
+            title="Property location"
+            className={styles.map}
+            src={`https://www.google.com/maps/embed/v1/place?key=${mapsApiKey}&q=${encodeURIComponent(
+              `${listing.street}, ${listing.city} ${listing.state} ${listing.postcode}`,
+            )}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </>
       ),
     },
