@@ -138,7 +138,7 @@ namespace Remp.API.Controllers
             return Created($"GetListingCaseDetailsById/{listingCase.Id}", listingCase);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Agent")]
         [HttpPut("{listingCaseId}")]
         public ActionResult UpdateListingCase(int listingCaseId, [FromBody] ListingCaseUpdateDto listingCaseUpdateDto)
         {
@@ -155,7 +155,8 @@ namespace Remp.API.Controllers
             }
 
             var listingCase = _dbContext.ListingCases
-                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");
@@ -172,6 +173,35 @@ namespace Remp.API.Controllers
             listingCase.Garages = listingCaseUpdateDto.Garages;
             listingCase.FloorArea = listingCaseUpdateDto.FloorArea;
 
+            _dbContext.SaveChanges();
+            return Ok(listingCase);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("{listingCaseId}/description")]
+        public ActionResult UpdateDescription(int listingCaseId, [FromBody] ListingCaseDescriptionUpdateDto descriptionDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var description = (descriptionDto.Description ?? "").Trim();
+            if (description.Length > 2000)
+            {
+                return BadRequest("Description cannot be longer than 2000 characters.");
+            }
+
+            listingCase.Description = description;
             _dbContext.SaveChanges();
             return Ok(listingCase);
         }

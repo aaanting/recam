@@ -3,12 +3,17 @@ import { useNavigate, useParams } from "react-router";
 import { getListingCaseById } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
+import DescriptionModal from "../components/DescriptionModal";
+import PropertyDetailsModal from "../components/PropertyDetailsModal";
+import HeroMediaModal from "../components/HeroMediaModal";
+import PhotoSelectModal from "../components/PhotoSelectModal";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
 import upIcon from "../assets/up.svg";
 import downIcon from "../assets/down.svg";
 import visibleIcon from "../assets/visible.svg";
+import invisibleIcon from "../assets/invisible.svg";
 import bedIcon from "../assets/bed-icon.svg";
 import bathIcon from "../assets/bath-icon.svg";
 import carIcon from "../assets/car-icon.svg";
@@ -18,6 +23,14 @@ import styles from "./PropertyPage.module.css";
 import type { ListingCase } from "../types/listingCase";
 import type { MediaAsset } from "../types/media";
 
+const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
+const saleCategoryText: Record<string, string> = {
+  ForSale: "for Sale",
+  ForRent: "for Rent",
+  Auction: "for Auction",
+};
+
 function PropertyPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -26,6 +39,21 @@ function PropertyPage() {
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [showDescriptionModal, setShowDescriptionModal] = useState(false);
+  const [showPropertyDetails, setShowPropertyDetails] = useState(false);
+  const [showHeroModal, setShowHeroModal] = useState(false);
+  const [showPhotoSelect, setShowPhotoSelect] = useState(false);
+  const [showSavedToast, setShowSavedToast] = useState(false);
+  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
+  const [sectionOrder, setSectionOrder] = useState([
+    "description",
+    "photos",
+    "floor-plans",
+    "video",
+    "vr-tour",
+    "location",
+    "contacts",
+  ]);
 
   useEffect(() => {
     async function fetchData() {
@@ -92,7 +120,11 @@ function PropertyPage() {
     (media) => media.mediaType === "Videography",
   );
   const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
-  const cover = photos.find((photo) => photo.isHero) ?? photos[0];
+  const selectedPhotos = photos.some((photo) => photo.isSelect)
+    ? photos.filter((photo) => photo.isSelect)
+    : photos;
+  const heroOptions = [...videos, ...floorPlans, ...photos];
+  const cover = heroOptions.find((media) => media.isHero) ?? heroOptions[0];
 
   const sections = [
     {
@@ -104,12 +136,22 @@ function PropertyPage() {
       content: (
         <>
           <h2 className={styles.sectionTitle}>Property Description</h2>
-          <p className={styles.placeholder}>
-            Please add property description here
-          </p>
-          <button type="button" className={styles.addLink}>
-            Click to add
-          </button>
+          {listing.description ? (
+            <p className={styles.description}>{listing.description}</p>
+          ) : (
+            <>
+              <p className={styles.placeholder}>
+                Please add property description here
+              </p>
+              <button
+                type="button"
+                className={styles.addLink}
+                onClick={() => setShowDescriptionModal(true)}
+              >
+                Click to add
+              </button>
+            </>
+          )}
         </>
       ),
     },
@@ -123,7 +165,7 @@ function PropertyPage() {
         <>
           <h2 className={styles.sectionTitle}>Photography</h2>
           <div className={styles.photoGrid}>
-            {photos.map((photo) => (
+            {selectedPhotos.map((photo) => (
               <img key={photo.id} src={photo.mediaUrl} alt="Property" />
             ))}
           </div>
@@ -213,6 +255,15 @@ function PropertyPage() {
             {listing.street}, {listing.city}, {listing.state},{" "}
             {listing.postcode}
           </p>
+          <iframe
+            title="Property location"
+            className={styles.map}
+            src={`https://www.google.com/maps/embed/v1/place?key=${mapsApiKey}&q=${encodeURIComponent(
+              `${listing.street}, ${listing.city} ${listing.state} ${listing.postcode}`,
+            )}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </>
       ),
     },
@@ -234,13 +285,34 @@ function PropertyPage() {
     },
   ];
 
-  const visibleSections = sections.filter((section) => section.show);
+  const visibleSections = sections
+    .filter((section) => section.show)
+    .sort((a, b) => sectionOrder.indexOf(a.id) - sectionOrder.indexOf(b.id));
 
-  function renderEditOverlay(buttonText: string, hint: string) {
+  function moveSection(index: number, step: number) {
+    const fromId = visibleSections[index].id;
+    const toId = visibleSections[index + step].id;
+    const newOrder = [...sectionOrder];
+    newOrder[sectionOrder.indexOf(fromId)] = toId;
+    newOrder[sectionOrder.indexOf(toId)] = fromId;
+    setSectionOrder(newOrder);
+  }
+
+  function renderEditOverlay(
+    buttonText: string,
+    hint: string,
+    onClick?: () => void,
+    disabled = false,
+  ) {
     return (
       <div className={styles.editOverlay}>
         {buttonText && (
-          <button type="button" className={styles.editButton}>
+          <button
+            type="button"
+            className={styles.editButton}
+            onClick={onClick}
+            disabled={disabled}
+          >
             {buttonText === "Edit" && (
               <img src={penIcon} alt="" width={14} height={14} />
             )}
@@ -250,6 +322,19 @@ function PropertyPage() {
         {hint && <p className={styles.editHint}>{hint}</p>}
       </div>
     );
+  }
+
+  function showSaved() {
+    setShowSavedToast(true);
+    setTimeout(() => setShowSavedToast(false), 3000);
+  }
+
+  function toggleHidden(sectionId: string) {
+    if (hiddenSections.includes(sectionId)) {
+      setHiddenSections(hiddenSections.filter((id) => id !== sectionId));
+    } else {
+      setHiddenSections([...hiddenSections, sectionId]);
+    }
   }
 
   function goToSection(sectionId: string) {
@@ -326,16 +411,22 @@ function PropertyPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroImage}>
-          {cover && <img src={cover.mediaUrl} alt="Cover" />}
+          {cover?.mediaType === "Videography" && (
+            <video src={cover.mediaUrl} autoPlay muted loop />
+          )}
+          {cover && cover.mediaType !== "Videography" && (
+            <img src={cover.mediaUrl} alt="Cover" />
+          )}
           {isEditing &&
             renderEditOverlay(
               "Edit",
               "Select a cover media to be displayed on the first page",
+              () => setShowHeroModal(true),
             )}
         </div>
         <div className={styles.heroInfo}>
           <span className={styles.category}>
-            {listing.propertyType} for {listing.saleCategory}
+            {listing.propertyType} {saleCategoryText[listing.saleCategory]}
           </span>
           <h1 className={styles.street}>{listing.street}</h1>
           <p className={styles.suburb}>
@@ -359,7 +450,10 @@ function PropertyPage() {
               {listing.floorArea} m²
             </div>
           </div>
-          {isEditing && renderEditOverlay("Edit", "Add property details")}
+          {isEditing &&
+            renderEditOverlay("Edit", "Add property details", () =>
+              setShowPropertyDetails(true),
+            )}
         </div>
       </section>
 
@@ -368,13 +462,23 @@ function PropertyPage() {
           {section.content}
           {isEditing && (
             <>
-              {renderEditOverlay(section.editButton, section.editHint)}
+              {renderEditOverlay(
+                section.editButton,
+                section.editHint,
+                section.id === "description"
+                  ? () => setShowDescriptionModal(true)
+                  : section.id === "photos"
+                    ? () => setShowPhotoSelect(true)
+                    : undefined,
+                hiddenSections.includes(section.id),
+              )}
               <div className={styles.sectionControls}>
                 <button
                   type="button"
                   className={styles.controlButton}
                   aria-label="Move up"
-                  disabled={index === 0}
+                  onClick={() => moveSection(index, -1)}
+                  disabled={index === 0 || hiddenSections.includes(section.id)}
                 >
                   <img src={upIcon} alt="" width={24} height={24} />
                 </button>
@@ -382,22 +486,108 @@ function PropertyPage() {
                   type="button"
                   className={styles.controlButton}
                   aria-label="Move down"
-                  disabled={index === visibleSections.length - 1}
+                  onClick={() => moveSection(index, 1)}
+                  disabled={
+                    index === visibleSections.length - 1 ||
+                    hiddenSections.includes(section.id)
+                  }
                 >
                   <img src={downIcon} alt="" width={24} height={24} />
                 </button>
                 <button
                   type="button"
                   className={styles.controlButton}
-                  aria-label="Hide section"
+                  aria-label={
+                    hiddenSections.includes(section.id)
+                      ? "Show section"
+                      : "Hide section"
+                  }
+                  onClick={() => toggleHidden(section.id)}
                 >
-                  <img src={visibleIcon} alt="" width={24} height={24} />
+                  <img
+                    src={
+                      hiddenSections.includes(section.id)
+                        ? invisibleIcon
+                        : visibleIcon
+                    }
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
                 </button>
               </div>
             </>
           )}
         </section>
       ))}
+
+      {showDescriptionModal && (
+        <DescriptionModal
+          listingCaseId={listing.id}
+          initialText={listing.description ?? ""}
+          onClose={() => setShowDescriptionModal(false)}
+          onSaved={(updatedListing) => {
+            setListing(updatedListing);
+            setShowDescriptionModal(false);
+          }}
+        />
+      )}
+
+      {showPropertyDetails && (
+        <PropertyDetailsModal
+          listing={listing}
+          onClose={() => setShowPropertyDetails(false)}
+          onSaved={(updatedListing) => {
+            setListing(updatedListing);
+            setShowPropertyDetails(false);
+          }}
+        />
+      )}
+
+      {showHeroModal && cover && (
+        <HeroMediaModal
+          mediaList={heroOptions}
+          currentHeroId={cover.id}
+          onClose={() => setShowHeroModal(false)}
+          onSaved={(heroId) => {
+            setMediaAssets(
+              mediaAssets.map((media) => ({
+                ...media,
+                isHero: media.id === heroId,
+              })),
+            );
+            setShowHeroModal(false);
+            showSaved();
+          }}
+        />
+      )}
+
+      {showPhotoSelect && (
+        <PhotoSelectModal
+          listingCaseId={listing.id}
+          photos={photos}
+          initialSelectedIds={selectedPhotos.map((photo) => photo.id)}
+          onClose={() => setShowPhotoSelect(false)}
+          onSaved={(selectedIds) => {
+            setMediaAssets(
+              mediaAssets.map((media) =>
+                media.mediaType === "Photo"
+                  ? { ...media, isSelect: selectedIds.includes(media.id) }
+                  : media,
+              ),
+            );
+            setShowPhotoSelect(false);
+            showSaved();
+          }}
+        />
+      )}
+
+      {showSavedToast && (
+        <div className={styles.toast} role="status">
+          <span className={styles.toastIcon}>✓</span>
+          Saved successfully!
+        </div>
+      )}
     </main>
   );
 }

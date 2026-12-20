@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Remp.DataAccess.Data;
 using Remp.Models.Entities;
 using Remp.Models.Enums;
@@ -166,21 +165,14 @@ namespace Remp.API.Controllers
             }
 
             var listingCase = _dbContext.ListingCases
-                .Include(l => l.Agents)
-                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted);
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");
             }
 
-            var isOwner = listingCase.UserId == userId;
-            var isAssignedAgent = listingCase.Agents.Any(a => a.Id == userId);
-            if (!isOwner && !isAssignedAgent)
-            {
-                return NotFound("Listing case not found");
-            }
-
-            if (!isOwner && listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
+            if (listingCase.UserId != userId && listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
             {
                 return Ok(new List<MediaAssetDto>());
             }
@@ -200,6 +192,71 @@ namespace Remp.API.Controllers
                 .ToList();
 
             return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("media/{mediaId}/hero")]
+        public ActionResult SetHero(int mediaId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var mediaAsset = _dbContext.MediaAssets
+                .FirstOrDefault(m => m.Id == mediaId && !m.IsDeleted
+                    && m.MediaType != MediaType.VRTour
+                    && !m.ListingCase.IsDeleted
+                    && (m.ListingCase.UserId == userId || m.ListingCase.Agents.Any(a => a.Id == userId)));
+            if (mediaAsset == null)
+            {
+                return NotFound("Media not found");
+            }
+
+            var oldHeroes = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == mediaAsset.ListingCaseId && m.IsHero)
+                .ToList();
+            foreach (var oldHero in oldHeroes)
+            {
+                oldHero.IsHero = false;
+            }
+
+            mediaAsset.IsHero = true;
+            _dbContext.SaveChanges();
+
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("ListingCase/{listingCaseId}/selected-photos")]
+        public ActionResult UpdateSelectedPhotos(int listingCaseId, [FromBody] SelectedPhotosUpdateDto selectedPhotosDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var photos = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == listingCaseId && !m.IsDeleted && m.MediaType == MediaType.Photo)
+                .ToList();
+            foreach (var photo in photos)
+            {
+                photo.IsSelect = selectedPhotosDto.MediaIds.Contains(photo.Id);
+            }
+
+            _dbContext.SaveChanges();
+
+            return NoContent();
         }
 
         private static string? ValidateFile(IFormFile file, MediaType mediaType)
