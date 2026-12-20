@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { setHeroMedia } from "../services/mediaService";
 import styles from "./PropertyDetailsModal.module.css";
-import heroStyles from "./HeroMediaModal.module.css";
+import selectStyles from "./MediaSelect.module.css";
 import selectedIcon from "../assets/selected.svg";
+import MediaViewer from "./MediaViewer";
 
 import type { MediaAsset } from "../types/media";
 
@@ -22,6 +23,7 @@ function HeroMediaModal({
   const [selectedId, setSelectedId] = useState(currentHeroId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   async function handleSave() {
     setSaving(true);
@@ -56,41 +58,46 @@ function HeroMediaModal({
         </div>
 
         <div className={styles.body}>
-          <div className={heroStyles.grid}>
-            {mediaList.map((media) => (
-              <button
-                key={media.id}
-                type="button"
-                className={heroStyles.item}
-                aria-pressed={media.id === selectedId}
-                onClick={() => setSelectedId(media.id)}
-              >
+          <div className={selectStyles.grid}>
+            {mediaList.map((media, index) => (
+              <div key={media.id} className={selectStyles.item}>
                 <div
                   className={
                     media.id === selectedId
-                      ? heroStyles.thumb
-                      : `${heroStyles.thumb} ${heroStyles.dimmed}`
+                      ? selectStyles.thumb
+                      : `${selectStyles.thumb} ${selectStyles.dimmed}`
                   }
                 >
-                  {media.mediaType === "Videography" ? (
-                    <>
+                  <button
+                    type="button"
+                    className={selectStyles.imageButton}
+                    aria-label="View large media"
+                    onClick={() => setViewerIndex(index)}
+                  >
+                    {media.mediaType === "Videography" ? (
                       <video src={media.mediaUrl} muted />
-                      <span className={heroStyles.play}>▶</span>
-                    </>
-                  ) : (
-                    <img src={media.mediaUrl} alt="" />
+                    ) : (
+                      <img src={media.mediaUrl} alt="" />
+                    )}
+                  </button>
+                  {media.mediaType === "Videography" && (
+                    <span className={selectStyles.play}>▶</span>
                   )}
-                  {media.id === selectedId ? (
-                    <img
-                      className={heroStyles.check}
-                      src={selectedIcon}
-                      alt=""
-                    />
-                  ) : (
-                    <span className={heroStyles.emptyCheck} />
-                  )}
+                  <button
+                    type="button"
+                    className={selectStyles.checkButton}
+                    aria-label="Select as cover"
+                    aria-pressed={media.id === selectedId}
+                    onClick={() => setSelectedId(media.id)}
+                  >
+                    {media.id === selectedId ? (
+                      <img src={selectedIcon} alt="" />
+                    ) : (
+                      <span />
+                    )}
+                  </button>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </div>
@@ -116,6 +123,15 @@ function HeroMediaModal({
           </div>
         </div>
       </div>
+      {viewerIndex !== null && (
+        <MediaViewer
+          photos={mediaList}
+          startIndex={viewerIndex}
+          selectedIds={[selectedId]}
+          onToggle={setSelectedId}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
     </div>
   );
 }

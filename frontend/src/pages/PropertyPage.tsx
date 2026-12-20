@@ -6,6 +6,7 @@ import ServiceIcon from "../components/ServiceIcon";
 import DescriptionModal from "../components/DescriptionModal";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import HeroMediaModal from "../components/HeroMediaModal";
+import PhotoSelectModal from "../components/PhotoSelectModal";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
@@ -39,6 +40,7 @@ function PropertyPage() {
   const [showDescriptionModal, setShowDescriptionModal] = useState(false);
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
   const [showHeroModal, setShowHeroModal] = useState(false);
+  const [showPhotoSelect, setShowPhotoSelect] = useState(false);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
@@ -116,6 +118,9 @@ function PropertyPage() {
     (media) => media.mediaType === "Videography",
   );
   const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
+  const selectedPhotos = photos.some((photo) => photo.isSelect)
+    ? photos.filter((photo) => photo.isSelect)
+    : photos;
   const heroOptions = [...videos, ...floorPlans, ...photos];
   const cover = heroOptions.find((media) => media.isHero) ?? heroOptions[0];
 
@@ -158,7 +163,7 @@ function PropertyPage() {
         <>
           <h2 className={styles.sectionTitle}>Photography</h2>
           <div className={styles.photoGrid}>
-            {photos.map((photo) => (
+            {selectedPhotos.map((photo) => (
               <img key={photo.id} src={photo.mediaUrl} alt="Property" />
             ))}
           </div>
@@ -451,7 +456,9 @@ function PropertyPage() {
                 section.editHint,
                 section.id === "description"
                   ? () => setShowDescriptionModal(true)
-                  : undefined,
+                  : section.id === "photos"
+                    ? () => setShowPhotoSelect(true)
+                    : undefined,
                 hiddenSections.includes(section.id),
               )}
               <div className={styles.sectionControls}>
@@ -539,6 +546,26 @@ function PropertyPage() {
               })),
             );
             setShowHeroModal(false);
+            showSaved();
+          }}
+        />
+      )}
+
+      {showPhotoSelect && (
+        <PhotoSelectModal
+          listingCaseId={listing.id}
+          photos={photos}
+          initialSelectedIds={selectedPhotos.map((photo) => photo.id)}
+          onClose={() => setShowPhotoSelect(false)}
+          onSaved={(selectedIds) => {
+            setMediaAssets(
+              mediaAssets.map((media) =>
+                media.mediaType === "Photo"
+                  ? { ...media, isSelect: selectedIds.includes(media.id) }
+                  : media,
+              ),
+            );
+            setShowPhotoSelect(false);
             showSaved();
           }}
         />

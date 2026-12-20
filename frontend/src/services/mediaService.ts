@@ -79,3 +79,26 @@ export async function setHeroMedia(mediaId: number): Promise<void> {
     throw new Error("Failed to set hero media.");
   }
 }
+
+export async function updateSelectedPhotos(
+  listingCaseId: number,
+  mediaIds: number[],
+): Promise<void> {
+  const token = checkToken();
+
+  const response = await fetch(
+    `/api/ListingCase/${listingCaseId}/selected-photos`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ mediaIds }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to save selected photos.");
+  }
+}

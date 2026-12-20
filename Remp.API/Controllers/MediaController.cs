@@ -228,6 +228,37 @@ namespace Remp.API.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("ListingCase/{listingCaseId}/selected-photos")]
+        public ActionResult UpdateSelectedPhotos(int listingCaseId, [FromBody] SelectedPhotosUpdateDto selectedPhotosDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var photos = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == listingCaseId && !m.IsDeleted && m.MediaType == MediaType.Photo)
+                .ToList();
+            foreach (var photo in photos)
+            {
+                photo.IsSelect = selectedPhotosDto.MediaIds.Contains(photo.Id);
+            }
+
+            _dbContext.SaveChanges();
+
+            return NoContent();
+        }
+
         private static string? ValidateFile(IFormFile file, MediaType mediaType)
         {
             if (file.Length == 0)
