@@ -1,0 +1,405 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { getListingCaseById } from "../services/listingCaseService";
+import { getMedia } from "../services/mediaService";
+import ServiceIcon from "../components/ServiceIcon";
+import penIcon from "../assets/pen.svg";
+import downloadIcon from "../assets/download.svg";
+import returnIcon from "../assets/return.svg";
+import upIcon from "../assets/up.svg";
+import downIcon from "../assets/down.svg";
+import visibleIcon from "../assets/visible.svg";
+import bedIcon from "../assets/bed-icon.svg";
+import bathIcon from "../assets/bath-icon.svg";
+import carIcon from "../assets/car-icon.svg";
+import areaIcon from "../assets/area-icon.svg";
+import styles from "./PropertyPage.module.css";
+
+import type { ListingCase } from "../types/listingCase";
+import type { MediaAsset } from "../types/media";
+
+function PropertyPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [listing, setListing] = useState<ListingCase | null>(null);
+  const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
+  const [error, setError] = useState("");
+  const [activeSection, setActiveSection] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const listingData = await getListingCaseById(id!);
+        const mediaData = await getMedia(Number(id));
+        setListing(listingData);
+        setMediaAssets(mediaData);
+      } catch {
+        setError("Could not load property.");
+      }
+    }
+
+    fetchData();
+  }, [id]);
+
+  if (error) {
+    return <main className={styles.page}>{error}</main>;
+  }
+
+  if (!listing) {
+    return <main className={styles.page}>Loading...</main>;
+  }
+
+  const backButton = (
+    <button
+      type="button"
+      className={styles.backButton}
+      onClick={() => navigate("/my-property")}
+    >
+      <img src={returnIcon} alt="Back" width={32} height={32} />
+    </button>
+  );
+
+  if (listing.listcaseStatus === "Scheduled") {
+    const shootTime = new Date(listing.scheduleStart!).toLocaleString("en-AU", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+    return (
+      <main className={styles.page}>
+        <div className={styles.toolbar}>{backButton}</div>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>
+            {listing.street}, {listing.city}, {listing.state},{" "}
+            {listing.postcode}
+          </h2>
+          <p className={styles.placeholder}>Shoot scheduled for {shootTime}</p>
+          <p className={styles.placeholder}>
+            Awaiting photography company to upload media.
+          </p>
+          <button onClick={() => navigate("/my-property")}>Return</button>
+        </section>
+      </main>
+    );
+  }
+
+  const photos = mediaAssets.filter((media) => media.mediaType === "Photo");
+  const floorPlans = mediaAssets.filter(
+    (media) => media.mediaType === "FloorPlan",
+  );
+  const videos = mediaAssets.filter(
+    (media) => media.mediaType === "Videography",
+  );
+  const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
+  const cover = photos.find((photo) => photo.isHero) ?? photos[0];
+
+  const sections = [
+    {
+      id: "description",
+      label: "Property Description",
+      show: true,
+      editButton: "Edit",
+      editHint: "Add property description",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Property Description</h2>
+          <p className={styles.placeholder}>
+            Please add property description here
+          </p>
+          <button type="button" className={styles.addLink}>
+            Click to add
+          </button>
+        </>
+      ),
+    },
+    {
+      id: "photos",
+      label: "Photos",
+      show: photos.length > 0,
+      editButton: "Select display images",
+      editHint: "Select the images you want to display here",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Photography</h2>
+          <div className={styles.photoGrid}>
+            {photos.map((photo) => (
+              <img key={photo.id} src={photo.mediaUrl} alt="Property" />
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "floor-plans",
+      label: "Floor Plans",
+      show: floorPlans.length > 0,
+      editButton: "",
+      editHint: "",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Floor Plan</h2>
+          {floorPlans.map((floorPlan) => (
+            <img
+              key={floorPlan.id}
+              src={floorPlan.mediaUrl}
+              alt="Floor plan"
+              className={styles.wideMedia}
+            />
+          ))}
+        </>
+      ),
+    },
+    {
+      id: "video",
+      label: "Video",
+      show: videos.length > 0,
+      editButton: "",
+      editHint: "",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Videography</h2>
+          {videos.map((video) => (
+            <video
+              key={video.id}
+              src={video.mediaUrl}
+              controls
+              className={styles.wideMedia}
+            />
+          ))}
+        </>
+      ),
+    },
+    {
+      id: "vr-tour",
+      label: "VR Tour",
+      show: vrTours.length > 0,
+      editButton: "",
+      editHint: "",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>VR Tour</h2>
+          {vrTours.map((vrTour) =>
+            vrTour.mediaUrl.toLowerCase().endsWith(".glb") ? (
+              <a
+                key={vrTour.id}
+                href={vrTour.mediaUrl}
+                className={styles.placeholder}
+              >
+                Download 3D model
+              </a>
+            ) : (
+              <iframe
+                key={vrTour.id}
+                src={vrTour.mediaUrl}
+                title="VR tour"
+                className={styles.vrFrame}
+              />
+            ),
+          )}
+        </>
+      ),
+    },
+    {
+      id: "location",
+      label: "Location",
+      show: true,
+      editButton: "",
+      editHint: "",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Location</h2>
+          <p className={styles.placeholder}>
+            {listing.street}, {listing.city}, {listing.state},{" "}
+            {listing.postcode}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "contacts",
+      label: "Contacts",
+      show: true,
+      editButton: "Edit",
+      editHint: "Add agents contact",
+      content: (
+        <>
+          <h2 className={styles.sectionTitle}>Contact</h2>
+          <p className={styles.placeholder}>Please add agents contact</p>
+          <button type="button" className={styles.addLink}>
+            Click to add
+          </button>
+        </>
+      ),
+    },
+  ];
+
+  const visibleSections = sections.filter((section) => section.show);
+
+  function renderEditOverlay(buttonText: string, hint: string) {
+    return (
+      <div className={styles.editOverlay}>
+        {buttonText && (
+          <button type="button" className={styles.editButton}>
+            {buttonText === "Edit" && (
+              <img src={penIcon} alt="" width={14} height={14} />
+            )}
+            {buttonText}
+          </button>
+        )}
+        {hint && <p className={styles.editHint}>{hint}</p>}
+      </div>
+    );
+  }
+
+  function goToSection(sectionId: string) {
+    setActiveSection(sectionId);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.stickyHeader}>
+        {isEditing ? (
+          <div className={styles.toolbar}>
+            <div className={styles.toolbarRight}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={() => setIsEditing(false)}
+              >
+                Cancel
+              </button>
+              <button type="button" className={styles.outlineButton}>
+                Preview
+              </button>
+              <button type="button" className={styles.outlineButton}>
+                Publish
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.toolbar}>
+            {backButton}
+            <button type="button" className={styles.downloadButton}>
+              <img src={downloadIcon} alt="" width={16} height={16} />
+              Download files
+            </button>
+            <div className={styles.toolbarRight}>
+              <button type="button" className={styles.outlineButton}>
+                Preview
+              </button>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={() => setIsEditing(true)}
+              >
+                <img src={penIcon} alt="" width={16} height={16} />
+                Edit
+              </button>
+              <button type="button" className={styles.outlineButton}>
+                Publish
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!isEditing && (
+          <nav className={styles.sectionNav}>
+            {visibleSections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={
+                  activeSection === section.id
+                    ? `${styles.navItem} ${styles.navItemActive}`
+                    : styles.navItem
+                }
+                onClick={() => goToSection(section.id)}
+              >
+                {section.label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <section className={styles.hero}>
+        <div className={styles.heroImage}>
+          {cover && <img src={cover.mediaUrl} alt="Cover" />}
+          {isEditing &&
+            renderEditOverlay(
+              "Edit",
+              "Select a cover media to be displayed on the first page",
+            )}
+        </div>
+        <div className={styles.heroInfo}>
+          <span className={styles.category}>
+            {listing.propertyType} for {listing.saleCategory}
+          </span>
+          <h1 className={styles.street}>{listing.street}</h1>
+          <p className={styles.suburb}>
+            {listing.city}, {listing.state}, {listing.postcode}
+          </p>
+          <div className={styles.stats}>
+            <div className={styles.stat}>
+              <ServiceIcon icon={bedIcon} size={36} color="#fff" />
+              {listing.bedrooms} Beds
+            </div>
+            <div className={styles.stat}>
+              <ServiceIcon icon={bathIcon} size={36} color="#fff" />
+              {listing.bathrooms} Baths
+            </div>
+            <div className={styles.stat}>
+              <ServiceIcon icon={carIcon} size={36} color="#fff" />
+              {listing.garages} Garages
+            </div>
+            <div className={styles.stat}>
+              <ServiceIcon icon={areaIcon} size={36} color="#fff" />
+              {listing.floorArea} m²
+            </div>
+          </div>
+          {isEditing && renderEditOverlay("Edit", "Add property details")}
+        </div>
+      </section>
+
+      {visibleSections.map((section, index) => (
+        <section key={section.id} id={section.id} className={styles.section}>
+          {section.content}
+          {isEditing && (
+            <>
+              {renderEditOverlay(section.editButton, section.editHint)}
+              <div className={styles.sectionControls}>
+                <button
+                  type="button"
+                  className={styles.controlButton}
+                  aria-label="Move up"
+                  disabled={index === 0}
+                >
+                  <img src={upIcon} alt="" width={24} height={24} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.controlButton}
+                  aria-label="Move down"
+                  disabled={index === visibleSections.length - 1}
+                >
+                  <img src={downIcon} alt="" width={24} height={24} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.controlButton}
+                  aria-label="Hide section"
+                >
+                  <img src={visibleIcon} alt="" width={24} height={24} />
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      ))}
+    </main>
+  );
+}
+
+export default PropertyPage;

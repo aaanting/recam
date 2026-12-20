@@ -10,6 +10,7 @@ import Header from "./components/Header";
 import ListingCaseAgentsPage from "./pages/ListingCaseAgentsPage";
 import LoginPage from "./pages/LoginPage";
 import OrderDetailPage from "./pages/OrderDetailPage";
+import PropertyPage from "./pages/PropertyPage";
 import RegisterPage from "./pages/RegisterPage";
 
 function App() {
@@ -66,6 +67,7 @@ function App() {
         />
 
         <Route path="/my-property" element={isAgent ? <AgentPropertyPage onLogout={handleLogout} /> : redirect} />
+        <Route path="/my-property/:id" element={isAgent ? <PropertyPage /> : redirect} />
 
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
