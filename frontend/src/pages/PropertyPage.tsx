@@ -11,6 +11,7 @@ import returnIcon from "../assets/return.svg";
 import upIcon from "../assets/up.svg";
 import downIcon from "../assets/down.svg";
 import visibleIcon from "../assets/visible.svg";
+import invisibleIcon from "../assets/invisible.svg";
 import bedIcon from "../assets/bed-icon.svg";
 import bathIcon from "../assets/bath-icon.svg";
 import carIcon from "../assets/car-icon.svg";
@@ -30,6 +31,16 @@ function PropertyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDescriptionModal, setShowDescriptionModal] = useState(false);
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
+  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
+  const [sectionOrder, setSectionOrder] = useState([
+    "description",
+    "photos",
+    "floor-plans",
+    "video",
+    "vr-tour",
+    "location",
+    "contacts",
+  ]);
 
   useEffect(() => {
     async function fetchData() {
@@ -248,17 +259,34 @@ function PropertyPage() {
     },
   ];
 
-  const visibleSections = sections.filter((section) => section.show);
+  const visibleSections = sections
+    .filter((section) => section.show)
+    .sort((a, b) => sectionOrder.indexOf(a.id) - sectionOrder.indexOf(b.id));
+
+  function moveSection(index: number, step: number) {
+    const fromId = visibleSections[index].id;
+    const toId = visibleSections[index + step].id;
+    const newOrder = [...sectionOrder];
+    newOrder[sectionOrder.indexOf(fromId)] = toId;
+    newOrder[sectionOrder.indexOf(toId)] = fromId;
+    setSectionOrder(newOrder);
+  }
 
   function renderEditOverlay(
     buttonText: string,
     hint: string,
     onClick?: () => void,
+    disabled = false,
   ) {
     return (
       <div className={styles.editOverlay}>
         {buttonText && (
-          <button type="button" className={styles.editButton} onClick={onClick}>
+          <button
+            type="button"
+            className={styles.editButton}
+            onClick={onClick}
+            disabled={disabled}
+          >
             {buttonText === "Edit" && (
               <img src={penIcon} alt="" width={14} height={14} />
             )}
@@ -268,6 +296,14 @@ function PropertyPage() {
         {hint && <p className={styles.editHint}>{hint}</p>}
       </div>
     );
+  }
+
+  function toggleHidden(sectionId: string) {
+    if (hiddenSections.includes(sectionId)) {
+      setHiddenSections(hiddenSections.filter((id) => id !== sectionId));
+    } else {
+      setHiddenSections([...hiddenSections, sectionId]);
+    }
   }
 
   function goToSection(sectionId: string) {
@@ -395,13 +431,15 @@ function PropertyPage() {
                 section.id === "description"
                   ? () => setShowDescriptionModal(true)
                   : undefined,
+                hiddenSections.includes(section.id),
               )}
               <div className={styles.sectionControls}>
                 <button
                   type="button"
                   className={styles.controlButton}
                   aria-label="Move up"
-                  disabled={index === 0}
+                  onClick={() => moveSection(index, -1)}
+                  disabled={index === 0 || hiddenSections.includes(section.id)}
                 >
                   <img src={upIcon} alt="" width={24} height={24} />
                 </button>
@@ -409,16 +447,34 @@ function PropertyPage() {
                   type="button"
                   className={styles.controlButton}
                   aria-label="Move down"
-                  disabled={index === visibleSections.length - 1}
+                  onClick={() => moveSection(index, 1)}
+                  disabled={
+                    index === visibleSections.length - 1 ||
+                    hiddenSections.includes(section.id)
+                  }
                 >
                   <img src={downIcon} alt="" width={24} height={24} />
                 </button>
                 <button
                   type="button"
                   className={styles.controlButton}
-                  aria-label="Hide section"
+                  aria-label={
+                    hiddenSections.includes(section.id)
+                      ? "Show section"
+                      : "Hide section"
+                  }
+                  onClick={() => toggleHidden(section.id)}
                 >
-                  <img src={visibleIcon} alt="" width={24} height={24} />
+                  <img
+                    src={
+                      hiddenSections.includes(section.id)
+                        ? invisibleIcon
+                        : visibleIcon
+                    }
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
                 </button>
               </div>
             </>

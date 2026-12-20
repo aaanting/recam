@@ -274,6 +274,11 @@
   cursor: pointer;
 }
 
+.editButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .editHint {
   margin: 0;
   font-size: 14px;
