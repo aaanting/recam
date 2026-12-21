@@ -98,6 +98,29 @@ namespace Remp.API.Controllers
             return Created($"GetCaseContactById/{caseContact.ContactId}", caseContact);
         }
 
+        [HttpPut("{id}")]
+        public ActionResult UpdateCaseContact(int id, [FromBody] CaseContactCreateDto caseContactUpdateDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var caseContact = _dbContext.CaseContacts.FirstOrDefault(c => c.ContactId == id
+                && !c.ListingCase.IsDeleted
+                && (c.ListingCase.UserId == userId || c.ListingCase.Agents.Any(a => a.Id == userId)));
+            if (caseContact == null)
+            {
+                return NotFound("Contact not found");
+            }
+
+            caseContact.FirstName = caseContactUpdateDto.FirstName;
+            caseContact.LastName = caseContactUpdateDto.LastName;
+            caseContact.CompanyName = caseContactUpdateDto.CompanyName;
+            caseContact.ProfileUrl = caseContactUpdateDto.ProfileUrl ?? "";
+            caseContact.Email = caseContactUpdateDto.Email;
+            caseContact.PhoneNumber = caseContactUpdateDto.PhoneNumber;
+
+            _dbContext.SaveChanges();
+            return Ok(caseContact);
+        }
+
         [HttpDelete("{id}")]
         public ActionResult DeleteCaseContact(int id)
         {

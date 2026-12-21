@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   createCaseContact,
   deleteCaseContact,
+  updateCaseContact,
   uploadContactPhoto,
 } from "../services/caseContactService";
 import styles from "./PropertyDetailsModal.module.css";
@@ -43,6 +44,9 @@ function ContactModal({
   onChange,
 }: ContactModalProps) {
   const [creating, setCreating] = useState(false);
+  const [editingContact, setEditingContact] = useState<CaseContact | null>(
+    null,
+  );
   const [form, setForm] = useState(emptyForm);
   const [photo, setPhoto] = useState<File | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -52,23 +56,57 @@ function ContactModal({
 
   const formFilled = Object.values(form).every((value) => value.trim() !== "");
 
-  async function handleCreate() {
+  function openEdit(contact: CaseContact) {
+    setEditingContact(contact);
+    setForm({
+      firstName: contact.firstName,
+      lastName: contact.lastName,
+      email: contact.email,
+      phoneNumber: contact.phoneNumber,
+      companyName: contact.companyName,
+    });
+  }
+
+  function closeForm() {
+    setCreating(false);
+    setEditingContact(null);
+    setForm(emptyForm);
+    setPhoto(null);
+    setError("");
+  }
+
+  async function handleSubmit() {
     setSaving(true);
     setError("");
 
     try {
-      const profileUrl = photo ? await uploadContactPhoto(photo) : "";
-      const newContact = await createCaseContact({
-        ...form,
-        profileUrl,
-        listingCaseId,
-      });
-      onChange([...contacts, newContact]);
-      setForm(emptyForm);
-      setPhoto(null);
-      setCreating(false);
+      if (editingContact) {
+        const profileUrl = photo
+          ? await uploadContactPhoto(photo)
+          : editingContact.profileUrl;
+        const updatedContact = await updateCaseContact(
+          editingContact.contactId,
+          { ...form, profileUrl, listingCaseId },
+        );
+        onChange(
+          contacts.map((contact) =>
+            contact.contactId === updatedContact.contactId
+              ? updatedContact
+              : contact,
+          ),
+        );
+      } else {
+        const profileUrl = photo ? await uploadContactPhoto(photo) : "";
+        const newContact = await createCaseContact({
+          ...form,
+          profileUrl,
+          listingCaseId,
+        });
+        onChange([...contacts, newContact]);
+      }
+      closeForm();
     } catch {
-      setError("Could not create the agent. Please check the details.");
+      setError("Could not save the agent. Please check the details.");
     }
     setSaving(false);
   }
@@ -93,13 +131,15 @@ function ContactModal({
     }
   }
 
-  if (creating) {
+  if (creating || editingContact) {
     return (
       <div className={styles.overlay}>
         <div className={styles.modal}>
           <div className={styles.header}>
             <div>
-              <h2 className={styles.title}>Create a new agent</h2>
+              <h2 className={styles.title}>
+                {editingContact ? "Edit agent" : "Create a new agent"}
+              </h2>
               <p className={styles.subtitle}>
                 Please complete below information.
               </p>
@@ -108,7 +148,7 @@ function ContactModal({
               type="button"
               className={styles.closeButton}
               aria-label="Back to agents"
-              onClick={() => setCreating(false)}
+              onClick={closeForm}
             >
               ✕
             </button>
@@ -117,10 +157,14 @@ function ContactModal({
           <div className={styles.body}>
             <div className={contactStyles.form}>
               <label className={contactStyles.photoPicker}>
-                {photo ? (
+                {photo || editingContact?.profileUrl ? (
                   <img
                     className={contactStyles.photoCircle}
-                    src={URL.createObjectURL(photo)}
+                    src={
+                      photo
+                        ? URL.createObjectURL(photo)
+                        : editingContact?.profileUrl
+                    }
                     alt=""
                   />
                 ) : (
@@ -157,9 +201,9 @@ function ContactModal({
               type="button"
               className={styles.saveButton}
               disabled={!formFilled || saving}
-              onClick={handleCreate}
+              onClick={handleSubmit}
             >
-              {saving ? "Creating..." : "Create"}
+              {saving ? "Saving..." : editingContact ? "Save" : "Create"}
             </button>
           </div>
         </div>
@@ -217,6 +261,7 @@ function ContactModal({
                   type="button"
                   className={`${contactStyles.iconButton} ${contactStyles.editButton}`}
                   aria-label={`Edit ${contact.firstName} ${contact.lastName}`}
+                  onClick={() => openEdit(contact)}
                 >
                   <img src={editIcon} alt="" />
                 </button>

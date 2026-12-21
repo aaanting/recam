@@ -89,3 +89,25 @@ export async function uploadContactPhoto(file: File): Promise<string> {
   const data: { url: string } = await response.json();
   return data.url;
 }
+
+export async function updateCaseContact(
+  contactId: number,
+  contact: CreateCaseContactRequest,
+): Promise<CaseContact> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/CaseContact/${contactId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(contact),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update contact.");
+  }
+
+  return await response.json();
+}
