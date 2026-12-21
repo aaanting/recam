@@ -1,0 +1,192 @@
+.createButton {
+  display: block;
+  width: 362px;
+  height: 54px;
+  margin: 40px auto;
+  border: 2px solid #202e47;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  color: #202e47;
+  cursor: pointer;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 120px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 30px;
+  border-radius: 8px;
+  background: #f3f3f3;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.name {
+  font-size: 20px;
+  color: #202e47;
+}
+
+.company {
+  font-size: 16px;
+  color: #999;
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e6e6e6;
+  cursor: pointer;
+}
+
+.editButton:hover {
+  background: #94caff;
+}
+
+.deleteButton:hover {
+  background: #ff8080;
+}
+
+.iconButton:hover > img {
+  filter: brightness(0) invert(1);
+}
+
+.checkButton {
+  margin-left: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.checkButton > img,
+.checkButton > span {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.checkButton > span {
+  border: 2px solid #c4c4c4;
+}
+
+.form {
+  width: 400px;
+  margin: 40px auto 20px;
+}
+
+.photoPicker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #000;
+  cursor: pointer;
+}
+
+.photoCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #d8d8d8;
+  object-fit: cover;
+}
+
+.plus {
+  position: relative;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 2px;
+  background: #fff;
+}
+
+.plus::after {
+  transform: rotate(90deg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  color: #324361;
+}
+
+.field input {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid #adadad;
+  border-radius: 4px;
+  font-size: 18px;
+  color: #000;
+}
+
+.field input:focus {
+  border-color: #1eb4f5;
+  outline: none;
+}
+
+.confirmBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 460px;
+  padding: 70px 40px 50px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+}
+
+.confirmBox > button:last-child {
+  margin-top: 30px;
+}
+
+.confirmClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
