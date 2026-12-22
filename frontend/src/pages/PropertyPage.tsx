@@ -51,6 +51,7 @@ function PropertyPage() {
   const [showPhotoSelect, setShowPhotoSelect] = useState(false);
   const [contacts, setContacts] = useState<CaseContact[]>([]);
   const [showContactModal, setShowContactModal] = useState(false);
+  const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
@@ -72,6 +73,11 @@ function PropertyPage() {
         setListing(listingData);
         setMediaAssets(mediaData);
         setContacts(contactData);
+        setSelectedContactIds(
+          contactData
+            .filter((contact) => contact.isSelected)
+            .map((contact) => contact.contactId),
+        );
       } catch {
         setError("Could not load property.");
       }
@@ -130,6 +136,9 @@ function PropertyPage() {
     (media) => media.mediaType === "Videography",
   );
   const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
+  const shownContacts = contacts.filter((contact) =>
+    selectedContactIds.includes(contact.contactId),
+  );
   const selectedPhotos = photos.some((photo) => photo.isSelect)
     ? photos.filter((photo) => photo.isSelect)
     : photos;
@@ -286,7 +295,7 @@ function PropertyPage() {
       content: (
         <>
           <h2 className={styles.sectionTitle}>Contact</h2>
-          {contacts.length === 0 ? (
+          {shownContacts.length === 0 ? (
             <>
               <p className={styles.placeholder}>Please add agents contact</p>
               <button
@@ -299,7 +308,7 @@ function PropertyPage() {
             </>
           ) : (
             <div className={styles.contactList}>
-              {contacts.map((contact) => (
+              {shownContacts.map((contact) => (
                 <div key={contact.contactId} className={styles.contactCard}>
                   <img
                     className={styles.contactPhoto}
@@ -641,7 +650,13 @@ function PropertyPage() {
           listingCaseId={listing.id}
           contacts={contacts}
           onClose={() => setShowContactModal(false)}
+          initialSelectedIds={selectedContactIds}
           onChange={setContacts}
+          onSaved={(selectedIds) => {
+            setSelectedContactIds(selectedIds);
+            setShowContactModal(false);
+            showSaved();
+          }}
         />
       )}
 

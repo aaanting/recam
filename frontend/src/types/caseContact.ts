@@ -6,5 +6,6 @@ export type CaseContact = {
   profileUrl: string;
   email: string;
   phoneNumber: string;
+  isSelected: boolean;
   listingCaseId: number;
 };

@@ -13,6 +13,7 @@ public class CaseContact
   public string ProfileUrl { get; set; }
   public string Email { get; set; }
   public string PhoneNumber { get; set; }
+  public bool IsSelected { get; set; }
 
   //FK
   public int ListingCaseId { get; set; }

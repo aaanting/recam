@@ -98,6 +98,27 @@ namespace Remp.API.Controllers
             return Created($"GetCaseContactById/{caseContact.ContactId}", caseContact);
         }
 
+        [HttpPatch("ListingCase/{listingCaseId}/selected")]
+        public ActionResult UpdateSelectedContacts(int listingCaseId, [FromBody] SelectedContactsUpdateDto selectedContactsDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            bool caseExist = _dbContext.ListingCases.Any(l => l.Id == listingCaseId && !l.IsDeleted
+                && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (!caseExist)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            var caseContacts = _dbContext.CaseContacts.Where(c => c.ListingCaseId == listingCaseId).ToList();
+            foreach (var caseContact in caseContacts)
+            {
+                caseContact.IsSelected = selectedContactsDto.ContactIds.Contains(caseContact.ContactId);
+            }
+
+            _dbContext.SaveChanges();
+            return NoContent();
+        }
+
         [HttpPut("{id}")]
         public ActionResult UpdateCaseContact(int id, [FromBody] CaseContactCreateDto caseContactUpdateDto)
         {

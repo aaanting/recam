@@ -3,6 +3,7 @@ import {
   createCaseContact,
   deleteCaseContact,
   updateCaseContact,
+  updateSelectedContacts,
   uploadContactPhoto,
 } from "../services/caseContactService";
 import styles from "./PropertyDetailsModal.module.css";
@@ -18,7 +19,9 @@ type ContactModalProps = {
   listingCaseId: number;
   contacts: CaseContact[];
   onClose: () => void;
+  initialSelectedIds: number[];
   onChange: (contacts: CaseContact[]) => void;
+  onSaved: (selectedIds: number[]) => void;
 };
 
 const emptyForm = {
@@ -41,7 +44,9 @@ function ContactModal({
   listingCaseId,
   contacts,
   onClose,
+  initialSelectedIds,
   onChange,
+  onSaved,
 }: ContactModalProps) {
   const [creating, setCreating] = useState(false);
   const [editingContact, setEditingContact] = useState<CaseContact | null>(
@@ -49,7 +54,7 @@ function ContactModal({
   );
   const [form, setForm] = useState(emptyForm);
   const [photo, setPhoto] = useState<File | null>(null);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState(initialSelectedIds);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -119,6 +124,19 @@ function ContactModal({
     }
   }
 
+  async function handleSaveSelection() {
+    setSaving(true);
+    setError("");
+
+    try {
+      await updateSelectedContacts(listingCaseId, selectedIds);
+      onSaved(selectedIds);
+    } catch {
+      setError("Could not save the selected agents. Please try again.");
+    }
+    setSaving(false);
+  }
+
   async function handleDelete(contactId: number) {
     setDeletingId(null);
     setError("");
@@ -126,6 +144,7 @@ function ContactModal({
     try {
       await deleteCaseContact(contactId);
       onChange(contacts.filter((contact) => contact.contactId !== contactId));
+      setSelectedIds(selectedIds.filter((id) => id !== contactId));
     } catch {
       setError("Could not delete the agent. Please try again.");
     }
@@ -296,10 +315,10 @@ function ContactModal({
           <button
             type="button"
             className={styles.saveButton}
-            disabled={selectedIds.length === 0}
-            onClick={onClose}
+            disabled={selectedIds.length === 0 || saving}
+            onClick={handleSaveSelection}
           >
-            Save
+            {saving ? "Saving..." : "Save"}
           </button>
         </div>
       </div>

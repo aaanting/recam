@@ -111,3 +111,26 @@ export async function updateCaseContact(
 
   return await response.json();
 }
+
+export async function updateSelectedContacts(
+  listingCaseId: number,
+  contactIds: number[],
+): Promise<void> {
+  const token = checkToken();
+
+  const response = await fetch(
+    `/api/CaseContact/ListingCase/${listingCaseId}/selected`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ contactIds }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to save selected contacts.");
+  }
+}
