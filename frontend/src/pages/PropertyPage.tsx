@@ -7,6 +7,12 @@ import DescriptionModal from "../components/DescriptionModal";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import HeroMediaModal from "../components/HeroMediaModal";
 import PhotoSelectModal from "../components/PhotoSelectModal";
+import ContactModal from "../components/ContactModal";
+import defaultAvatar from "../assets/default-avatar.png";
+import callIcon from "../assets/call.svg";
+import emailIcon from "../assets/email.svg";
+import { getCaseContacts } from "../services/caseContactService";
+import type { CaseContact } from "../types/caseContact";
 import penIcon from "../assets/pen.svg";
 import downloadIcon from "../assets/download.svg";
 import returnIcon from "../assets/return.svg";
@@ -43,6 +49,9 @@ function PropertyPage() {
   const [showPropertyDetails, setShowPropertyDetails] = useState(false);
   const [showHeroModal, setShowHeroModal] = useState(false);
   const [showPhotoSelect, setShowPhotoSelect] = useState(false);
+  const [contacts, setContacts] = useState<CaseContact[]>([]);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
@@ -60,8 +69,15 @@ function PropertyPage() {
       try {
         const listingData = await getListingCaseById(id!);
         const mediaData = await getMedia(Number(id));
+        const contactData = await getCaseContacts(Number(id));
         setListing(listingData);
         setMediaAssets(mediaData);
+        setContacts(contactData);
+        setSelectedContactIds(
+          contactData
+            .filter((contact) => contact.isSelected)
+            .map((contact) => contact.contactId),
+        );
       } catch {
         setError("Could not load property.");
       }
@@ -120,6 +136,9 @@ function PropertyPage() {
     (media) => media.mediaType === "Videography",
   );
   const vrTours = mediaAssets.filter((media) => media.mediaType === "VRTour");
+  const shownContacts = contacts.filter((contact) =>
+    selectedContactIds.includes(contact.contactId),
+  );
   const selectedPhotos = photos.some((photo) => photo.isSelect)
     ? photos.filter((photo) => photo.isSelect)
     : photos;
@@ -276,10 +295,52 @@ function PropertyPage() {
       content: (
         <>
           <h2 className={styles.sectionTitle}>Contact</h2>
-          <p className={styles.placeholder}>Please add agents contact</p>
-          <button type="button" className={styles.addLink}>
-            Click to add
-          </button>
+          {shownContacts.length === 0 ? (
+            <>
+              <p className={styles.placeholder}>Please add agents contact</p>
+              <button
+                type="button"
+                className={styles.addLink}
+                onClick={() => setShowContactModal(true)}
+              >
+                Click to add
+              </button>
+            </>
+          ) : (
+            <div className={styles.contactList}>
+              {shownContacts.map((contact) => (
+                <div key={contact.contactId} className={styles.contactCard}>
+                  <img
+                    className={styles.contactPhoto}
+                    src={contact.profileUrl || defaultAvatar}
+                    alt=""
+                  />
+                  <div className={styles.contactInfo}>
+                    <span className={styles.contactName}>
+                      {contact.firstName} {contact.lastName}
+                    </span>
+                    <span className={styles.contactCompany}>
+                      {contact.companyName}
+                    </span>
+                  </div>
+                  <a
+                    className={styles.callButton}
+                    href={`tel:${contact.phoneNumber}`}
+                  >
+                    <img src={callIcon} alt="" />
+                    Call
+                  </a>
+                  <a
+                    className={styles.emailButton}
+                    href={`mailto:${contact.email}`}
+                  >
+                    <img src={emailIcon} alt="" />
+                    Email
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       ),
     },
@@ -469,7 +530,9 @@ function PropertyPage() {
                   ? () => setShowDescriptionModal(true)
                   : section.id === "photos"
                     ? () => setShowPhotoSelect(true)
-                    : undefined,
+                    : section.id === "contacts"
+                      ? () => setShowContactModal(true)
+                      : undefined,
                 hiddenSections.includes(section.id),
               )}
               <div className={styles.sectionControls}>
@@ -577,6 +640,21 @@ function PropertyPage() {
               ),
             );
             setShowPhotoSelect(false);
+            showSaved();
+          }}
+        />
+      )}
+
+      {showContactModal && (
+        <ContactModal
+          listingCaseId={listing.id}
+          contacts={contacts}
+          onClose={() => setShowContactModal(false)}
+          initialSelectedIds={selectedContactIds}
+          onChange={setContacts}
+          onSaved={(selectedIds) => {
+            setSelectedContactIds(selectedIds);
+            setShowContactModal(false);
             showSaved();
           }}
         />

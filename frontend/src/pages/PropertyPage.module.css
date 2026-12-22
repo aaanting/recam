@@ -351,3 +351,73 @@
   height: 420px;
   border: 0;
 }
+
+.contactList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 908px;
+}
+
+.contactCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 42px 18px 30px;
+  border-radius: 8px;
+}
+
+.contactCard:hover {
+  background: #f5f5f5;
+}
+
+.contactInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contactName {
+  font-size: 20px;
+  color: #2f2f2f;
+}
+
+.contactCompany {
+  font-size: 16px;
+  color: #9b9b9b;
+}
+
+.callButton,
+.emailButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 155px;
+  height: 48px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.callButton {
+  margin-right: 20px;
+  border: 2px solid #202e47;
+  color: #202e47;
+}
+
+.emailButton {
+  background: linear-gradient(90deg, #1eb4f5, #0a8ad6);
+  color: #fff;
+}
+
+.contactPhoto {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
