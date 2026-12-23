@@ -15,6 +15,11 @@ namespace Remp.API.Controllers
     [ApiController]
     public class ListingCaseController : ControllerBase
     {
+        private static readonly string[] SectionIds =
+        {
+            "description", "photos", "floor-plans", "video", "vr-tour", "location", "contacts"
+        };
+
         private RempDbContext _dbContext;
         private readonly IValidator<ListingCaseCreateDto> _createValidator;
         private readonly IValidator<ListingCaseUpdateDto> _updateValidator;
@@ -175,6 +180,38 @@ namespace Remp.API.Controllers
 
             _dbContext.SaveChanges();
             return Ok(listingCase);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPatch("{listingCaseId}/layout")]
+        public ActionResult UpdateSectionLayout(int listingCaseId, [FromBody] SectionLayoutUpdateDto layoutDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var hasEverySection = layoutDto.SectionOrder.Count == SectionIds.Length
+                && SectionIds.All(id => layoutDto.SectionOrder.Contains(id));
+            if (!hasEverySection)
+            {
+                return BadRequest("Section order must contain every section once.");
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            listingCase.SectionOrder = layoutDto.SectionOrder;
+            listingCase.HiddenSections = SectionIds.Where(id => layoutDto.HiddenSections.Contains(id)).ToList();
+            _dbContext.SaveChanges();
+
+            return NoContent();
         }
 
         [Authorize(Roles = "Admin,Agent")]

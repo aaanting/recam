@@ -1,0 +1,26 @@
+.text {
+  max-width: 800px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 160%;
+  color: #324361;
+  white-space: pre-line;
+}
+
+.collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 16px;
+  font-weight: bold;
+  color: #324361;
+  text-decoration: underline;
+  cursor: pointer;
+}

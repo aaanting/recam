@@ -301,6 +301,10 @@ namespace Remp.DataAccess.Migrations
                     b.Property<bool>("HasVideography")
                         .HasColumnType("bit");
 
+                    b.PrimitiveCollection<string>("HiddenSections")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -330,6 +334,10 @@ namespace Remp.DataAccess.Migrations
 
                     b.Property<DateTime?>("ScheduleStart")
                         .HasColumnType("datetime2");
+
+                    b.PrimitiveCollection<string>("SectionOrder")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ServiceStaff")
                         .HasColumnType("nvarchar(max)");

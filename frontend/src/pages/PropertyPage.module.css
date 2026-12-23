@@ -308,15 +308,6 @@
   cursor: not-allowed;
 }
 
-.description {
-  max-width: 800px;
-  margin: 0;
-  font-size: 16px;
-  line-height: 160%;
-  color: #324361;
-  white-space: pre-line;
-}
-
 .toast {
   position: fixed;
   right: 40px;
@@ -420,4 +411,36 @@
   height: 64px;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.floatingContact {
+  position: fixed;
+  right: 120px;
+  bottom: 40px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 136px;
+  height: 54px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #1caef9, #0e98e0);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.contactPopup {
+  padding: 90px 40px 60px;
+  position: relative;
+}
+
+.popupClose {
+  position: absolute;
+  top: 16px;
+  right: 24px;
 }
