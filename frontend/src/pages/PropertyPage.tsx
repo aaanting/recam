@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { getListingCaseById } from "../services/listingCaseService";
+import {
+  getListingCaseById,
+  updateSectionLayout,
+} from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
 import DescriptionModal from "../components/DescriptionModal";
@@ -56,6 +59,8 @@ function PropertyPage() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const [savingLayout, setSavingLayout] = useState(false);
+  const [layoutError, setLayoutError] = useState("");
   const [isPreview, setIsPreview] = useState(false);
   const [showContactPopup, setShowContactPopup] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
@@ -76,6 +81,10 @@ function PropertyPage() {
         const mediaData = await getMedia(Number(id));
         const contactData = await getCaseContacts(Number(id));
         setListing(listingData);
+        if (listingData.sectionOrder.length > 0) {
+          setSectionOrder(listingData.sectionOrder);
+        }
+        setHiddenSections(listingData.hiddenSections);
         setMediaAssets(mediaData);
         setContacts(contactData);
         setSelectedContactIds(
@@ -361,13 +370,27 @@ function PropertyPage() {
     .filter((section) => !isPreview || !hiddenSections.includes(section.id))
     .sort((a, b) => sectionOrder.indexOf(a.id) - sectionOrder.indexOf(b.id));
 
+  async function saveLayout(newOrder: string[], newHidden: string[]) {
+    setSavingLayout(true);
+    setLayoutError("");
+
+    try {
+      await updateSectionLayout(Number(id), newOrder, newHidden);
+      setSectionOrder(newOrder);
+      setHiddenSections(newHidden);
+    } catch {
+      setLayoutError("Could not save the layout. Please try again.");
+    }
+    setSavingLayout(false);
+  }
+
   function moveSection(index: number, step: number) {
     const fromId = visibleSections[index].id;
     const toId = visibleSections[index + step].id;
     const newOrder = [...sectionOrder];
     newOrder[sectionOrder.indexOf(fromId)] = toId;
     newOrder[sectionOrder.indexOf(toId)] = fromId;
-    setSectionOrder(newOrder);
+    saveLayout(newOrder, hiddenSections);
   }
 
   function renderEditOverlay(
@@ -408,9 +431,12 @@ function PropertyPage() {
 
   function toggleHidden(sectionId: string) {
     if (hiddenSections.includes(sectionId)) {
-      setHiddenSections(hiddenSections.filter((id) => id !== sectionId));
+      saveLayout(
+        sectionOrder,
+        hiddenSections.filter((id) => id !== sectionId),
+      );
     } else {
-      setHiddenSections([...hiddenSections, sectionId]);
+      saveLayout(sectionOrder, [...hiddenSections, sectionId]);
     }
   }
 
@@ -580,7 +606,11 @@ function PropertyPage() {
                   className={styles.controlButton}
                   aria-label="Move up"
                   onClick={() => moveSection(index, -1)}
-                  disabled={index === 0 || hiddenSections.includes(section.id)}
+                  disabled={
+                    savingLayout ||
+                    index === 0 ||
+                    hiddenSections.includes(section.id)
+                  }
                 >
                   <img src={upIcon} alt="" width={24} height={24} />
                 </button>
@@ -590,6 +620,7 @@ function PropertyPage() {
                   aria-label="Move down"
                   onClick={() => moveSection(index, 1)}
                   disabled={
+                    savingLayout ||
                     index === visibleSections.length - 1 ||
                     hiddenSections.includes(section.id)
                   }
@@ -605,6 +636,7 @@ function PropertyPage() {
                       : "Hide section"
                   }
                   onClick={() => toggleHidden(section.id)}
+                  disabled={savingLayout}
                 >
                   <img
                     src={
@@ -729,6 +761,12 @@ function PropertyPage() {
               {contactList}
             </div>
           </div>
+        </div>
+      )}
+
+      {layoutError && (
+        <div className={styles.toast} role="alert">
+          {layoutError}
         </div>
       )}
 

@@ -245,3 +245,24 @@ export async function updateListingCaseDescription(
 
   return await response.json();
 }
+
+export async function updateSectionLayout(
+  id: number,
+  sectionOrder: string[],
+  hiddenSections: string[],
+): Promise<void> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/layout`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ sectionOrder, hiddenSections }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save section layout.");
+  }
+}

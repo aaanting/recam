@@ -36,6 +36,9 @@ public class ListingCase
 	public bool HasVideography { get; set; }
 	public bool HasVRTour { get; set; }
 
+	public List<string> SectionOrder { get; set; } = new();
+	public List<string> HiddenSections { get; set; } = new();
+
 	// listingcase -- User N:1
 	public string UserId { get; set; }
 	public User User { get; set; }

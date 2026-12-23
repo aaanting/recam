@@ -22,6 +22,8 @@ export type ListingCase = {
   hasFloorPlan: boolean;
   hasVideography: boolean;
   hasVRTour: boolean;
+  sectionOrder: string[];
+  hiddenSections: string[];
   // Only returned by the listing list API
   agents?: Agent[];
 };
