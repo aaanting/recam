@@ -4,6 +4,7 @@ import { getListingCaseById } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
 import ServiceIcon from "../components/ServiceIcon";
 import DescriptionModal from "../components/DescriptionModal";
+import DescriptionText from "../components/DescriptionText";
 import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import HeroMediaModal from "../components/HeroMediaModal";
 import PhotoSelectModal from "../components/PhotoSelectModal";
@@ -194,7 +195,10 @@ function PropertyPage() {
         <>
           <h2 className={styles.sectionTitle}>Property Description</h2>
           {listing.description ? (
-            <p className={styles.description}>{listing.description}</p>
+            <DescriptionText
+              key={listing.description}
+              text={listing.description}
+            />
           ) : (
             <>
               <p className={styles.placeholder}>
