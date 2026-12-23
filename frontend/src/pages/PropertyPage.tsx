@@ -10,6 +10,8 @@ import PhotoSelectModal from "../components/PhotoSelectModal";
 import ContactModal from "../components/ContactModal";
 import defaultAvatar from "../assets/default-avatar.png";
 import callIcon from "../assets/call.svg";
+import contactIcon from "../assets/contact.svg";
+import modalStyles from "../components/PropertyDetailsModal.module.css";
 import emailIcon from "../assets/email.svg";
 import { getCaseContacts } from "../services/caseContactService";
 import type { CaseContact } from "../types/caseContact";
@@ -53,6 +55,8 @@ function PropertyPage() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
+  const [showContactPopup, setShowContactPopup] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
     "description",
@@ -128,6 +132,8 @@ function PropertyPage() {
     );
   }
 
+  const showEditTools = isEditing && !isPreview;
+
   const photos = mediaAssets.filter((media) => media.mediaType === "Photo");
   const floorPlans = mediaAssets.filter(
     (media) => media.mediaType === "FloorPlan",
@@ -139,17 +145,49 @@ function PropertyPage() {
   const shownContacts = contacts.filter((contact) =>
     selectedContactIds.includes(contact.contactId),
   );
+  const showContactButton =
+    isPreview &&
+    shownContacts.length > 0 &&
+    !hiddenSections.includes("contacts");
   const selectedPhotos = photos.some((photo) => photo.isSelect)
     ? photos.filter((photo) => photo.isSelect)
     : photos;
   const heroOptions = [...videos, ...floorPlans, ...photos];
   const cover = heroOptions.find((media) => media.isHero) ?? heroOptions[0];
 
+  const contactList = (
+    <div className={styles.contactList}>
+      {shownContacts.map((contact) => (
+        <div key={contact.contactId} className={styles.contactCard}>
+          <img
+            className={styles.contactPhoto}
+            src={contact.profileUrl || defaultAvatar}
+            alt=""
+          />
+          <div className={styles.contactInfo}>
+            <span className={styles.contactName}>
+              {contact.firstName} {contact.lastName}
+            </span>
+            <span className={styles.contactCompany}>{contact.companyName}</span>
+          </div>
+          <a className={styles.callButton} href={`tel:${contact.phoneNumber}`}>
+            <img src={callIcon} alt="" />
+            Call
+          </a>
+          <a className={styles.emailButton} href={`mailto:${contact.email}`}>
+            <img src={emailIcon} alt="" />
+            Email
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+
   const sections = [
     {
       id: "description",
       label: "Property Description",
-      show: true,
+      show: !isPreview || !!listing.description,
       editButton: "Edit",
       editHint: "Add property description",
       content: (
@@ -289,7 +327,7 @@ function PropertyPage() {
     {
       id: "contacts",
       label: "Contacts",
-      show: true,
+      show: !isPreview,
       editButton: "Edit",
       editHint: "Add agents contact",
       content: (
@@ -307,39 +345,7 @@ function PropertyPage() {
               </button>
             </>
           ) : (
-            <div className={styles.contactList}>
-              {shownContacts.map((contact) => (
-                <div key={contact.contactId} className={styles.contactCard}>
-                  <img
-                    className={styles.contactPhoto}
-                    src={contact.profileUrl || defaultAvatar}
-                    alt=""
-                  />
-                  <div className={styles.contactInfo}>
-                    <span className={styles.contactName}>
-                      {contact.firstName} {contact.lastName}
-                    </span>
-                    <span className={styles.contactCompany}>
-                      {contact.companyName}
-                    </span>
-                  </div>
-                  <a
-                    className={styles.callButton}
-                    href={`tel:${contact.phoneNumber}`}
-                  >
-                    <img src={callIcon} alt="" />
-                    Call
-                  </a>
-                  <a
-                    className={styles.emailButton}
-                    href={`mailto:${contact.email}`}
-                  >
-                    <img src={emailIcon} alt="" />
-                    Email
-                  </a>
-                </div>
-              ))}
-            </div>
+            contactList
           )}
         </>
       ),
@@ -348,6 +354,7 @@ function PropertyPage() {
 
   const visibleSections = sections
     .filter((section) => section.show)
+    .filter((section) => !isPreview || !hiddenSections.includes(section.id))
     .sort((a, b) => sectionOrder.indexOf(a.id) - sectionOrder.indexOf(b.id));
 
   function moveSection(index: number, step: number) {
@@ -385,6 +392,11 @@ function PropertyPage() {
     );
   }
 
+  function openPreview() {
+    setIsPreview(true);
+    window.scrollTo(0, 0);
+  }
+
   function showSaved() {
     setShowSavedToast(true);
     setTimeout(() => setShowSavedToast(false), 3000);
@@ -406,7 +418,22 @@ function PropertyPage() {
   return (
     <main className={styles.page}>
       <div className={styles.stickyHeader}>
-        {isEditing ? (
+        {isPreview ? (
+          <div className={styles.toolbar}>
+            <div className={styles.toolbarRight}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={() => setIsPreview(false)}
+              >
+                Exit
+              </button>
+              <button type="button" className={styles.outlineButton}>
+                Publish
+              </button>
+            </div>
+          </div>
+        ) : isEditing ? (
           <div className={styles.toolbar}>
             <div className={styles.toolbarRight}>
               <button
@@ -416,7 +443,11 @@ function PropertyPage() {
               >
                 Cancel
               </button>
-              <button type="button" className={styles.outlineButton}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={openPreview}
+              >
                 Preview
               </button>
               <button type="button" className={styles.outlineButton}>
@@ -432,7 +463,11 @@ function PropertyPage() {
               Download files
             </button>
             <div className={styles.toolbarRight}>
-              <button type="button" className={styles.outlineButton}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={openPreview}
+              >
                 Preview
               </button>
               <button
@@ -450,7 +485,7 @@ function PropertyPage() {
           </div>
         )}
 
-        {!isEditing && (
+        {!isEditing && !isPreview && (
           <nav className={styles.sectionNav}>
             {visibleSections.map((section) => (
               <button
@@ -478,7 +513,7 @@ function PropertyPage() {
           {cover && cover.mediaType !== "Videography" && (
             <img src={cover.mediaUrl} alt="Cover" />
           )}
-          {isEditing &&
+          {showEditTools &&
             renderEditOverlay(
               "Edit",
               "Select a cover media to be displayed on the first page",
@@ -511,7 +546,7 @@ function PropertyPage() {
               {listing.floorArea} m²
             </div>
           </div>
-          {isEditing &&
+          {showEditTools &&
             renderEditOverlay("Edit", "Add property details", () =>
               setShowPropertyDetails(true),
             )}
@@ -521,7 +556,7 @@ function PropertyPage() {
       {visibleSections.map((section, index) => (
         <section key={section.id} id={section.id} className={styles.section}>
           {section.content}
-          {isEditing && (
+          {showEditTools && (
             <>
               {renderEditOverlay(
                 section.editButton,
@@ -658,6 +693,39 @@ function PropertyPage() {
             showSaved();
           }}
         />
+      )}
+
+      {showContactButton && (
+        <button
+          type="button"
+          className={styles.floatingContact}
+          onClick={() => setShowContactPopup(true)}
+        >
+          <img src={contactIcon} alt="" width={24} height={24} />
+          Contact
+        </button>
+      )}
+
+      {showContactPopup && (
+        <div className={modalStyles.overlay}>
+          <div
+            className={modalStyles.modal}
+            role="dialog"
+            aria-label="Agents contact"
+          >
+            <div className={styles.contactPopup}>
+              <button
+                type="button"
+                className={`${modalStyles.closeButton} ${styles.popupClose}`}
+                aria-label="Close"
+                onClick={() => setShowContactPopup(false)}
+              >
+                ✕
+              </button>
+              {contactList}
+            </div>
+          </div>
+        </div>
       )}
 
       {showSavedToast && (
