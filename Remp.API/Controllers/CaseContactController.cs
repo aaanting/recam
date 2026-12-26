@@ -48,7 +48,10 @@ namespace Remp.API.Controllers
         [HttpGet("{id}")]
         public ActionResult GetCaseContactById(int id)
         {
-            CaseContact? caseContact = _dbContext.CaseContacts.FirstOrDefault(o => o.ContactId == id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var caseContact = _dbContext.CaseContacts.FirstOrDefault(c => c.ContactId == id
+                && !c.ListingCase.IsDeleted
+                && (c.ListingCase.UserId == userId || c.ListingCase.Agents.Any(a => a.Id == userId)));
             if (caseContact == null)
             {
                 return NotFound();
