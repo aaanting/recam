@@ -27,7 +27,6 @@ function OrderDetailPage() {
         const data = await getListingCaseById(id!);
         setListing(data);
 
-        // The client is the agent assigned to this listing case
         const agentData = await getListingCaseAgents(id!);
         setAgents(agentData);
       } catch {
@@ -145,6 +144,15 @@ function OrderDetailPage() {
           onClick={() => navigate(`/listing-cases/${id}/delivery`)}
         >
           Delivery
+        </button>
+
+        <button
+          type="button"
+          className={styles.propertyButton}
+          disabled={listing.listcaseStatus === "Scheduled"}
+          onClick={() => navigate(`/listing-cases/${id}/property`)}
+        >
+          View property
         </button>
       </div>
     </main>

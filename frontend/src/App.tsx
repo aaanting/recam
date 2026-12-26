@@ -39,6 +39,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/property/:id" element={null} />
+        <Route path="/listing-cases/:id/property" element={null} />
         <Route
           path="*"
           element={isAgent ? null : <Header signedIn={signedIn} onLogout={handleLogout} />}
@@ -66,6 +67,10 @@ function App() {
         <Route
           path="/listing-cases/:id/delivery"
           element={isAdmin ? <DeliveryPage /> : redirect}
+        />
+        <Route
+          path="/listing-cases/:id/property"
+          element={isAdmin ? <PropertyPage /> : redirect}
         />
         <Route
           path="/listing-cases/:id/agents"
