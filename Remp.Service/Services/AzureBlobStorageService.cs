@@ -30,6 +30,12 @@ namespace Remp.Service.Services
             return blobClient.Uri.ToString();
         }
 
+        public async Task<Stream> OpenReadAsync(string fileUrl)
+        {
+            var blobName = new BlobUriBuilder(new Uri(fileUrl)).BlobName;
+            return await _containerClient.GetBlobClient(blobName).OpenReadAsync();
+        }
+
         public async Task DeleteAsync(string fileUrl)
         {
             var blobName = new BlobUriBuilder(new Uri(fileUrl)).BlobName;

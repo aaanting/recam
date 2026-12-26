@@ -14,6 +14,7 @@ import HeroMediaModal from "../components/HeroMediaModal";
 import PhotoSelectModal from "../components/PhotoSelectModal";
 import ContactModal from "../components/ContactModal";
 import PublishModal from "../components/PublishModal";
+import DownloadModal from "../components/DownloadModal";
 import defaultAvatar from "../assets/default-avatar.png";
 import callIcon from "../assets/call.svg";
 import contactIcon from "../assets/contact.svg";
@@ -66,6 +67,7 @@ function PropertyPage({ isPublic = false }: PropertyPageProps) {
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
   const [layoutError, setLayoutError] = useState("");
@@ -527,10 +529,23 @@ function PropertyPage({ isPublic = false }: PropertyPageProps) {
           ) : (
             <div className={styles.toolbar}>
               {backButton}
-              <button type="button" className={styles.downloadButton}>
-                <img src={downloadIcon} alt="" width={16} height={16} />
-                Download files
-              </button>
+              <div className={styles.downloadArea}>
+                <button
+                  type="button"
+                  className={styles.downloadButton}
+                  onClick={() => setShowDownloadModal(!showDownloadModal)}
+                >
+                  <img src={downloadIcon} alt="" width={16} height={16} />
+                  Download files
+                </button>
+                {showDownloadModal && (
+                  <DownloadModal
+                    listingCaseId={listing.id}
+                    mediaAssets={mediaAssets}
+                    onClose={() => setShowDownloadModal(false)}
+                  />
+                )}
+              </div>
               <div className={styles.toolbarRight}>
                 <button
                   type="button"

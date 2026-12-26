@@ -102,3 +102,48 @@ export async function updateSelectedPhotos(
     throw new Error("Failed to save selected photos.");
   }
 }
+
+export async function downloadMedia(
+  listingCaseId: number,
+  types: string[],
+): Promise<Blob> {
+  const token = checkToken();
+  const query = types.map((type) => `types=${type}`).join("&");
+
+  const response = await fetch(
+    `/api/ListingCase/${listingCaseId}/download?${query}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to download files.");
+  }
+
+  return await response.blob();
+}
+
+export async function downloadSingleMedia(
+  mediaId: number,
+  quality: "web" | "print",
+): Promise<Blob> {
+  const token = checkToken();
+
+  const response = await fetch(
+    `/api/media/${mediaId}/download?quality=${quality}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to download file.");
+  }
+
+  return await response.blob();
+}

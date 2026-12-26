@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { downloadSingleMedia } from "../services/mediaService";
+import { saveFile } from "../utils/saveFile";
 import styles from "./MediaViewer.module.css";
 import selectedIcon from "../assets/selected.svg";
 import downloadIcon from "../assets/download.svg";
@@ -23,6 +25,8 @@ function MediaViewer({
   onClose,
 }: MediaViewerProps) {
   const [index, setIndex] = useState(startIndex);
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState("");
   const photo = photos[index];
   const isSelected = selectedIds.includes(photo.id);
   const thumbsRef = useRef<HTMLDivElement>(null);
@@ -35,6 +39,21 @@ function MediaViewer({
       inline: "center",
     });
   }, [index]);
+
+  async function handleDownload(quality: "web" | "print") {
+    setDownloading(true);
+    setError("");
+
+    try {
+      const file = await downloadSingleMedia(photo.id, quality);
+      const extension =
+        quality === "web" ? "jpg" : photo.mediaUrl.split(".").pop();
+      saveFile(file, `${photo.mediaType}-${photo.id}-${quality}.${extension}`);
+    } catch {
+      setError("Could not download the file. Please try again.");
+    }
+    setDownloading(false);
+  }
 
   return (
     <div className={styles.overlay}>
@@ -117,15 +136,30 @@ function MediaViewer({
       </div>
 
       <div className={styles.downloads}>
-        <button type="button" className={styles.downloadButton}>
+        {photo.mediaType !== "Videography" && (
+          <button
+            type="button"
+            className={styles.downloadButton}
+            disabled={downloading}
+            onClick={() => handleDownload("web")}
+          >
+            <img src={downloadIcon} alt="" width={16} height={16} />
+            Web quality Download
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.downloadButton}
+          disabled={downloading}
+          onClick={() => handleDownload("print")}
+        >
           <img src={downloadIcon} alt="" width={16} height={16} />
-          Web quality Download
-        </button>
-        <button type="button" className={styles.downloadButton}>
-          <img src={downloadIcon} alt="" width={16} height={16} />
-          Print quality Download
+          {photo.mediaType === "Videography"
+            ? "Download"
+            : "Print quality Download"}
         </button>
       </div>
+      {error && <p className={styles.error}>{error}</p>}
     </div>
   );
 }
