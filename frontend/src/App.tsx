@@ -37,7 +37,13 @@ function App() {
 
   return (
     <BrowserRouter>
-      {!isAgent && <Header signedIn={signedIn} onLogout={handleLogout} />}
+      <Routes>
+        <Route path="/property/:id" element={null} />
+        <Route
+          path="*"
+          element={isAgent ? null : <Header signedIn={signedIn} onLogout={handleLogout} />}
+        />
+      </Routes>
       <Routes>
         <Route path="/" element={loginPage} />
         <Route path="/login" element={loginPage} />
@@ -68,6 +74,8 @@ function App() {
 
         <Route path="/my-property" element={isAgent ? <AgentPropertyPage onLogout={handleLogout} /> : redirect} />
         <Route path="/my-property/:id" element={isAgent ? <PropertyPage /> : redirect} />
+
+        <Route path="/property/:id" element={<PropertyPage isPublic />} />
 
         <Route path="/register" element={<RegisterPage />} />
       </Routes>

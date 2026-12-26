@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
   getListingCaseById,
+  getPublicProperty,
   updateSectionLayout,
 } from "../services/listingCaseService";
 import { getMedia } from "../services/mediaService";
@@ -12,6 +13,7 @@ import PropertyDetailsModal from "../components/PropertyDetailsModal";
 import HeroMediaModal from "../components/HeroMediaModal";
 import PhotoSelectModal from "../components/PhotoSelectModal";
 import ContactModal from "../components/ContactModal";
+import PublishModal from "../components/PublishModal";
 import defaultAvatar from "../assets/default-avatar.png";
 import callIcon from "../assets/call.svg";
 import contactIcon from "../assets/contact.svg";
@@ -43,11 +45,16 @@ const saleCategoryText: Record<string, string> = {
   Auction: "for Auction",
 };
 
-function PropertyPage() {
+type PropertyPageProps = {
+  isPublic?: boolean;
+};
+
+function PropertyPage({ isPublic = false }: PropertyPageProps) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [listing, setListing] = useState<ListingCase | null>(null);
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
+  const [publicCover, setPublicCover] = useState<MediaAsset | null>(null);
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -59,9 +66,10 @@ function PropertyPage() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactIds, setSelectedContactIds] = useState<number[]>([]);
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const [showPublishModal, setShowPublishModal] = useState(false);
   const [savingLayout, setSavingLayout] = useState(false);
   const [layoutError, setLayoutError] = useState("");
-  const [isPreview, setIsPreview] = useState(false);
+  const [isPreview, setIsPreview] = useState(isPublic);
   const [showContactPopup, setShowContactPopup] = useState(false);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
   const [sectionOrder, setSectionOrder] = useState([
@@ -75,6 +83,25 @@ function PropertyPage() {
   ]);
 
   useEffect(() => {
+    async function fetchPublicData() {
+      try {
+        const property = await getPublicProperty(Number(id));
+        setListing(property);
+        if (property.sectionOrder.length > 0) {
+          setSectionOrder(property.sectionOrder);
+        }
+        setHiddenSections(property.hiddenSections);
+        setPublicCover(property.cover);
+        setMediaAssets(property.mediaAssets);
+        setContacts(property.contacts);
+        setSelectedContactIds(
+          property.contacts.map((contact) => contact.contactId),
+        );
+      } catch {
+        setError("Property not found.");
+      }
+    }
+
     async function fetchData() {
       try {
         const listingData = await getListingCaseById(id!);
@@ -97,8 +124,12 @@ function PropertyPage() {
       }
     }
 
-    fetchData();
-  }, [id]);
+    if (isPublic) {
+      fetchPublicData();
+    } else {
+      fetchData();
+    }
+  }, [id, isPublic]);
 
   if (error) {
     return <main className={styles.page}>{error}</main>;
@@ -142,6 +173,16 @@ function PropertyPage() {
     );
   }
 
+  const publishButton = (
+    <button
+      type="button"
+      className={styles.outlineButton}
+      onClick={() => setShowPublishModal(true)}
+    >
+      Publish
+    </button>
+  );
+
   const showEditTools = isEditing && !isPreview;
 
   const photos = mediaAssets.filter((media) => media.mediaType === "Photo");
@@ -163,7 +204,8 @@ function PropertyPage() {
     ? photos.filter((photo) => photo.isSelect)
     : photos;
   const heroOptions = [...videos, ...floorPlans, ...photos];
-  const cover = heroOptions.find((media) => media.isHero) ?? heroOptions[0];
+  const cover =
+    publicCover ?? heroOptions.find((media) => media.isHero) ?? heroOptions[0];
 
   const contactList = (
     <div className={styles.contactList}>
@@ -447,93 +489,89 @@ function PropertyPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.stickyHeader}>
-        {isPreview ? (
-          <div className={styles.toolbar}>
-            <div className={styles.toolbarRight}>
-              <button
-                type="button"
-                className={styles.outlineButton}
-                onClick={() => setIsPreview(false)}
-              >
-                Exit
-              </button>
-              <button type="button" className={styles.outlineButton}>
-                Publish
-              </button>
+      {!isPublic && (
+        <div className={styles.stickyHeader}>
+          {isPreview ? (
+            <div className={styles.toolbar}>
+              <div className={styles.toolbarRight}>
+                <button
+                  type="button"
+                  className={styles.outlineButton}
+                  onClick={() => setIsPreview(false)}
+                >
+                  Exit
+                </button>
+                {publishButton}
+              </div>
             </div>
-          </div>
-        ) : isEditing ? (
-          <div className={styles.toolbar}>
-            <div className={styles.toolbarRight}>
-              <button
-                type="button"
-                className={styles.outlineButton}
-                onClick={() => setIsEditing(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={styles.outlineButton}
-                onClick={openPreview}
-              >
-                Preview
-              </button>
-              <button type="button" className={styles.outlineButton}>
-                Publish
-              </button>
+          ) : isEditing ? (
+            <div className={styles.toolbar}>
+              <div className={styles.toolbarRight}>
+                <button
+                  type="button"
+                  className={styles.outlineButton}
+                  onClick={() => setIsEditing(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={styles.outlineButton}
+                  onClick={openPreview}
+                >
+                  Preview
+                </button>
+                {publishButton}
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className={styles.toolbar}>
-            {backButton}
-            <button type="button" className={styles.downloadButton}>
-              <img src={downloadIcon} alt="" width={16} height={16} />
-              Download files
-            </button>
-            <div className={styles.toolbarRight}>
-              <button
-                type="button"
-                className={styles.outlineButton}
-                onClick={openPreview}
-              >
-                Preview
+          ) : (
+            <div className={styles.toolbar}>
+              {backButton}
+              <button type="button" className={styles.downloadButton}>
+                <img src={downloadIcon} alt="" width={16} height={16} />
+                Download files
               </button>
-              <button
-                type="button"
-                className={styles.outlineButton}
-                onClick={() => setIsEditing(true)}
-              >
-                <img src={penIcon} alt="" width={16} height={16} />
-                Edit
-              </button>
-              <button type="button" className={styles.outlineButton}>
-                Publish
-              </button>
+              <div className={styles.toolbarRight}>
+                <button
+                  type="button"
+                  className={styles.outlineButton}
+                  onClick={openPreview}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  className={styles.outlineButton}
+                  onClick={() => setIsEditing(true)}
+                >
+                  <img src={penIcon} alt="" width={16} height={16} />
+                  Edit
+                </button>
+                {publishButton}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {!isEditing && !isPreview && (
-          <nav className={styles.sectionNav}>
-            {visibleSections.map((section) => (
-              <button
-                key={section.id}
-                type="button"
-                className={
-                  activeSection === section.id
-                    ? `${styles.navItem} ${styles.navItemActive}`
-                    : styles.navItem
-                }
-                onClick={() => goToSection(section.id)}
-              >
-                {section.label}
-              </button>
-            ))}
-          </nav>
-        )}
-      </div>
+          {!isEditing && !isPreview && (
+            <nav className={styles.sectionNav}>
+              {visibleSections.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  className={
+                    activeSection === section.id
+                      ? `${styles.navItem} ${styles.navItemActive}`
+                      : styles.navItem
+                  }
+                  onClick={() => goToSection(section.id)}
+                >
+                  {section.label}
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
 
       <section className={styles.hero}>
         <div className={styles.heroImage}>
@@ -762,6 +800,14 @@ function PropertyPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {showPublishModal && (
+        <PublishModal
+          listing={listing}
+          onClose={() => setShowPublishModal(false)}
+          onPublished={setListing}
+        />
       )}
 
       {layoutError && (

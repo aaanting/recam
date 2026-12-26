@@ -305,6 +305,129 @@ namespace Remp.API.Controllers
             return Ok(listingCase);
         }
 
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpPost("{listingCaseId}/publish")]
+        public ActionResult Publish(int listingCaseId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            if (listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
+            {
+                return BadRequest("Cannot publish before the media is delivered.");
+            }
+
+            listingCase.ListcaseStatus = ListcaseStatus.Delivered;
+            _dbContext.SaveChanges();
+
+            return Ok(listingCase);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{listingCaseId}/public")]
+        public ActionResult<PublicPropertyDto> GetPublicProperty(int listingCaseId)
+        {
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && l.ListcaseStatus == ListcaseStatus.Delivered);
+            if (listingCase == null)
+            {
+                return NotFound("Property not found");
+            }
+
+            var media = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == listingCaseId && !m.IsDeleted)
+                .OrderBy(m => m.UploadedAt)
+                .Select(m => new MediaAssetDto
+                {
+                    Id = m.Id,
+                    MediaType = m.MediaType,
+                    MediaUrl = m.MediaUrl,
+                    UploadedAt = m.UploadedAt,
+                    IsSelect = m.IsSelect,
+                    IsHero = m.IsHero
+                })
+                .ToList();
+
+            var contacts = _dbContext.CaseContacts
+                .Where(c => c.ListingCaseId == listingCaseId && c.IsSelected)
+                .Select(c => new PublicContactDto
+                {
+                    ContactId = c.ContactId,
+                    FirstName = c.FirstName,
+                    LastName = c.LastName,
+                    CompanyName = c.CompanyName,
+                    ProfileUrl = c.ProfileUrl,
+                    Email = c.Email,
+                    PhoneNumber = c.PhoneNumber
+                })
+                .ToList();
+
+            var cover = media.FirstOrDefault(m => m.IsHero)
+                ?? media.FirstOrDefault(m => m.MediaType == MediaType.Videography)
+                ?? media.FirstOrDefault(m => m.MediaType == MediaType.FloorPlan)
+                ?? media.FirstOrDefault(m => m.MediaType == MediaType.Photo);
+
+            if (media.Any(m => m.MediaType == MediaType.Photo && m.IsSelect))
+            {
+                media.RemoveAll(m => m.MediaType == MediaType.Photo && !m.IsSelect);
+            }
+
+            var hidden = listingCase.HiddenSections;
+            if (hidden.Contains("photos"))
+            {
+                media.RemoveAll(m => m.MediaType == MediaType.Photo);
+            }
+            if (hidden.Contains("floor-plans"))
+            {
+                media.RemoveAll(m => m.MediaType == MediaType.FloorPlan);
+            }
+            if (hidden.Contains("video"))
+            {
+                media.RemoveAll(m => m.MediaType == MediaType.Videography);
+            }
+            if (hidden.Contains("vr-tour"))
+            {
+                media.RemoveAll(m => m.MediaType == MediaType.VRTour);
+            }
+            if (hidden.Contains("contacts"))
+            {
+                contacts.Clear();
+            }
+
+            return Ok(new PublicPropertyDto
+            {
+                Id = listingCase.Id,
+                Description = hidden.Contains("description") ? null : listingCase.Description,
+                Street = listingCase.Street,
+                City = listingCase.City,
+                State = listingCase.State,
+                Postcode = listingCase.Postcode,
+                PropertyType = listingCase.PropertyType,
+                SaleCategory = listingCase.SaleCategory,
+                Bedrooms = listingCase.Bedrooms,
+                Bathrooms = listingCase.Bathrooms,
+                Garages = listingCase.Garages,
+                FloorArea = listingCase.FloorArea,
+                SectionOrder = listingCase.SectionOrder,
+                HiddenSections = hidden,
+                Cover = cover,
+                MediaAssets = media,
+                Contacts = contacts
+            });
+        }
+
         [Authorize(Roles = "Admin")]
         [HttpPut("{listingCaseId}/order-details")]
         public ActionResult UpdateOrderDetails(int listingCaseId, [FromBody] ListingCaseOrderDetailsUpdateDto orderDetailsDto)
