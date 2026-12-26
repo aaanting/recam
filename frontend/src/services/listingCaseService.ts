@@ -1,5 +1,6 @@
 import type { Agent } from "../types/agent";
 import type { ListingCase } from "../types/listingCase";
+import type { PublicProperty } from "../types/publicProperty";
 import { checkToken } from "./authService";
 
 export type CreateListingCaseRequest = {
@@ -265,4 +266,31 @@ export async function updateSectionLayout(
   if (!response.ok) {
     throw new Error("Failed to save section layout.");
   }
+}
+
+export async function publishListingCase(id: number): Promise<ListingCase> {
+  const token = checkToken();
+
+  const response = await fetch(`/api/ListingCase/${id}/publish`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to publish property.");
+  }
+
+  return await response.json();
+}
+
+export async function getPublicProperty(id: number): Promise<PublicProperty> {
+  const response = await fetch(`/api/ListingCase/${id}/public`);
+
+  if (!response.ok) {
+    throw new Error("Failed to load property.");
+  }
+
+  return await response.json();
 }
