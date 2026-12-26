@@ -145,7 +145,7 @@ function PropertyPage({ isPublic = false }: PropertyPageProps) {
     <button
       type="button"
       className={styles.backButton}
-      onClick={() => navigate("/my-property")}
+      onClick={() => navigate("..", { relative: "path" })}
     >
       <img src={returnIcon} alt="Back" width={32} height={32} />
     </button>
@@ -169,7 +169,9 @@ function PropertyPage({ isPublic = false }: PropertyPageProps) {
           <p className={styles.placeholder}>
             Awaiting photography company to upload media.
           </p>
-          <button onClick={() => navigate("/my-property")}>Return</button>
+          <button onClick={() => navigate("..", { relative: "path" })}>
+            Return
+          </button>
         </section>
       </main>
     );
