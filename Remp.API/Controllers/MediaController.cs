@@ -284,6 +284,36 @@ namespace Remp.API.Controllers
         }
 
         [Authorize(Roles = "Admin,Agent")]
+        [HttpGet("media/{mediaId}/download")]
+        public async Task<ActionResult> DownloadSingleMedia(int mediaId, [FromQuery] string quality)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var media = _dbContext.MediaAssets
+                .FirstOrDefault(m => m.Id == mediaId && !m.IsDeleted
+                    && m.MediaType != MediaType.VRTour
+                    && !m.ListingCase.IsDeleted
+                    && (m.ListingCase.UserId == userId
+                        || (m.ListingCase.ListcaseStatus != ListcaseStatus.Scheduled
+                            && m.ListingCase.Agents.Any(a => a.Id == userId))));
+            if (media == null)
+            {
+                return NotFound("Media not found");
+            }
+
+            var fileStream = await _fileStorage.OpenReadAsync(media.MediaUrl);
+
+            if (quality == "web" && media.MediaType != MediaType.Videography)
+            {
+                using (fileStream)
+                {
+                    return File(ImageResizer.ResizeForWeb(fileStream), "image/jpeg");
+                }
+            }
+
+            return File(fileStream, "application/octet-stream");
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
         [HttpPatch("media/{mediaId}/hero")]
         public ActionResult SetHero(int mediaId)
         {

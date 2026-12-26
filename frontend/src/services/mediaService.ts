@@ -125,3 +125,25 @@ export async function downloadMedia(
 
   return await response.blob();
 }
+
+export async function downloadSingleMedia(
+  mediaId: number,
+  quality: "web" | "print",
+): Promise<Blob> {
+  const token = checkToken();
+
+  const response = await fetch(
+    `/api/media/${mediaId}/download?quality=${quality}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to download file.");
+  }
+
+  return await response.blob();
+}

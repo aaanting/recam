@@ -158,3 +158,13 @@
   color: #fff;
   cursor: pointer;
 }
+
+.downloadButton:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.error {
+  margin: 0;
+  color: #ff8080;
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { downloadMedia } from "../services/mediaService";
+import { saveFile } from "../utils/saveFile";
 import styles from "./PropertyDetailsModal.module.css";
 import selectStyles from "./MediaSelect.module.css";
 import downloadStyles from "./DownloadModal.module.css";
@@ -63,12 +64,7 @@ function DownloadModal({
 
     try {
       const zipFile = await downloadMedia(listingCaseId, selectedIds);
-      const url = URL.createObjectURL(zipFile);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `property-${listingCaseId}.zip`;
-      link.click();
-      URL.revokeObjectURL(url);
+      saveFile(zipFile, `property-${listingCaseId}.zip`);
       onClose();
     } catch {
       setError("Could not download the files. Please try again.");
