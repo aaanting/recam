@@ -17,14 +17,18 @@ namespace Remp.API.Controllers
             _dbContext = rempDb;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public ActionResult GetAllUsers()
         {
-            var users = _dbContext.Users.ToList();
+            var users = _dbContext.Users
+                .Select(u => new { u.Id, u.Email })
+                .ToList();
 
             return Ok(users);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("search")]
         public ActionResult GetAgentByEmail([FromQuery] string? email)
         {

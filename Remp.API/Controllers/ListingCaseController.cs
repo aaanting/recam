@@ -65,10 +65,13 @@ namespace Remp.API.Controllers
             return Ok(listingCases);
         }
 
+        [Authorize(Roles = "Admin,Agent")]
         [HttpGet("{id}")]
         public ActionResult GetListingCaseDetailsById(int id)
         {
-            var listingCase = _dbContext.ListingCases.FirstOrDefault(l => !l.IsDeleted && l.Id == id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var listingCase = _dbContext.ListingCases.FirstOrDefault(l => l.Id == id && !l.IsDeleted
+                && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");
@@ -488,10 +491,13 @@ namespace Remp.API.Controllers
         }
 
         //delete listing case
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{listingCaseId}")]
         public ActionResult DeleteListingCase(int listingCaseId)
         {
-            var listingCase = _dbContext.ListingCases.FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && l.UserId == userId && !l.IsDeleted);
             if (listingCase == null)
             {
                 return NotFound("Listing case not found");
@@ -554,7 +560,7 @@ namespace Remp.API.Controllers
                 return NotFound("Listing case not found");
             }
 
-            var agent = _dbContext.Agents.FirstOrDefault(a => a.Id == assignAgentDto.AgentId);
+            var agent = FindCompanyAgent(assignAgentDto.AgentId, userId);
             if (agent == null)
             {
                 return NotFound("Agent not found");
