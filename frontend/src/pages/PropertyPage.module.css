@@ -55,6 +55,10 @@
   cursor: pointer;
 }
 
+.downloadArea {
+  position: relative;
+}
+
 .downloadButton {
   display: inline-flex;
   align-items: center;
