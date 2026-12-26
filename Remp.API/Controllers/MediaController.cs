@@ -5,6 +5,8 @@ using Remp.Models.Entities;
 using Remp.Models.Enums;
 using Remp.Service.DTOs;
 using Remp.Service.Interfaces;
+using Remp.Service.Services;
+using System.IO.Compression;
 using System.Security.Claims;
 
 namespace Remp.API.Controllers
@@ -192,6 +194,93 @@ namespace Remp.API.Controllers
                 .ToList();
 
             return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin,Agent")]
+        [HttpGet("ListingCase/{listingCaseId}/download")]
+        public async Task<ActionResult> DownloadMedia(int listingCaseId, [FromQuery] List<string> types)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var listingCase = _dbContext.ListingCases
+                .FirstOrDefault(l => l.Id == listingCaseId && !l.IsDeleted
+                    && (l.UserId == userId || l.Agents.Any(a => a.Id == userId)));
+            if (listingCase == null)
+            {
+                return NotFound("Listing case not found");
+            }
+
+            if (listingCase.UserId != userId && listingCase.ListcaseStatus == ListcaseStatus.Scheduled)
+            {
+                return NotFound("No files to download.");
+            }
+
+            var mediaTypes = new List<MediaType>();
+            if (types.Contains("print") || types.Contains("web"))
+            {
+                mediaTypes.Add(MediaType.Photo);
+            }
+            if (types.Contains("floor-plans"))
+            {
+                mediaTypes.Add(MediaType.FloorPlan);
+            }
+            if (types.Contains("videos"))
+            {
+                mediaTypes.Add(MediaType.Videography);
+            }
+
+            var mediaAssets = _dbContext.MediaAssets
+                .Where(m => m.ListingCaseId == listingCaseId && !m.IsDeleted && mediaTypes.Contains(m.MediaType))
+                .OrderBy(m => m.UploadedAt)
+                .ToList();
+            if (mediaAssets.Count == 0)
+            {
+                return NotFound("No files to download.");
+            }
+
+            var zipStream = new FileStream(
+                Path.GetTempFileName(), FileMode.Open, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
+            try
+            {
+                using (var zip = new ZipArchive(zipStream, ZipArchiveMode.Create, leaveOpen: true))
+                {
+                    for (var i = 0; i < mediaAssets.Count; i++)
+                    {
+                        var media = mediaAssets[i];
+                        var number = mediaAssets.Take(i + 1).Count(m => m.MediaType == media.MediaType);
+
+                        if (media.MediaType == MediaType.Photo && types.Contains("web"))
+                        {
+                            using var photoStream = await _fileStorage.OpenReadAsync(media.MediaUrl);
+                            var webPhoto = ImageResizer.ResizeForWeb(photoStream);
+                            var webEntry = zip.CreateEntry($"Photo-Web/Photo-{number}.jpg", CompressionLevel.NoCompression);
+                            using var webEntryStream = webEntry.Open();
+                            await webEntryStream.WriteAsync(webPhoto);
+                        }
+
+                        if (media.MediaType == MediaType.Photo && !types.Contains("print"))
+                        {
+                            continue;
+                        }
+
+                        var folder = media.MediaType == MediaType.Photo ? "Photo-Print" : media.MediaType.ToString();
+                        var extension = Path.GetExtension(media.MediaUrl);
+                        var entry = zip.CreateEntry(
+                            $"{folder}/{media.MediaType}-{number}{extension}", CompressionLevel.NoCompression);
+
+                        using var fileStream = await _fileStorage.OpenReadAsync(media.MediaUrl);
+                        using var entryStream = entry.Open();
+                        await fileStream.CopyToAsync(entryStream);
+                    }
+                }
+            }
+            catch
+            {
+                zipStream.Dispose();
+                throw;
+            }
+
+            zipStream.Position = 0;
+            return File(zipStream, "application/zip", $"property-{listingCaseId}.zip");
         }
 
         [Authorize(Roles = "Admin,Agent")]

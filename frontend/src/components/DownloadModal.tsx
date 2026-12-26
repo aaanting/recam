@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { downloadMedia } from "../services/mediaService";
 import styles from "./PropertyDetailsModal.module.css";
 import selectStyles from "./MediaSelect.module.css";
 import downloadStyles from "./DownloadModal.module.css";
@@ -8,12 +9,19 @@ import unselectedIcon from "../assets/unselected.svg";
 import type { MediaAsset, MediaType } from "../types/media";
 
 type DownloadModalProps = {
+  listingCaseId: number;
   mediaAssets: MediaAsset[];
   onClose: () => void;
 };
 
-function DownloadModal({ mediaAssets, onClose }: DownloadModalProps) {
+function DownloadModal({
+  listingCaseId,
+  mediaAssets,
+  onClose,
+}: DownloadModalProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState("");
 
   function countMedia(mediaType: MediaType) {
     return mediaAssets.filter((media) => media.mediaType === mediaType).length;
@@ -49,6 +57,25 @@ function DownloadModal({ mediaAssets, onClose }: DownloadModalProps) {
     }
   }
 
+  async function handleDownload() {
+    setDownloading(true);
+    setError("");
+
+    try {
+      const zipFile = await downloadMedia(listingCaseId, selectedIds);
+      const url = URL.createObjectURL(zipFile);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `property-${listingCaseId}.zip`;
+      link.click();
+      URL.revokeObjectURL(url);
+      onClose();
+    } catch {
+      setError("Could not download the files. Please try again.");
+      setDownloading(false);
+    }
+  }
+
   return (
     <div
       className={downloadStyles.box}
@@ -80,6 +107,10 @@ function DownloadModal({ mediaAssets, onClose }: DownloadModalProps) {
         ))}
       </div>
 
+      {error && (
+        <p className={`${styles.error} ${downloadStyles.error}`}>{error}</p>
+      )}
+
       <div className={selectStyles.footerRow}>
         <button
           type="button"
@@ -99,9 +130,10 @@ function DownloadModal({ mediaAssets, onClose }: DownloadModalProps) {
         <button
           type="button"
           className={`${styles.saveButton} ${downloadStyles.downloadButton}`}
-          disabled={selectedIds.length === 0}
+          disabled={selectedIds.length === 0 || downloading}
+          onClick={handleDownload}
         >
-          Download
+          {downloading ? "Wait..." : "Download"}
         </button>
       </div>
     </div>

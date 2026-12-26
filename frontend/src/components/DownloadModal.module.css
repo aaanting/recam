@@ -51,6 +51,11 @@
   background-size: 14px;
 }
 
+.box .error {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
 .box .selectAll {
   font-size: 14px;
 }

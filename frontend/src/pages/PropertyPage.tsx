@@ -540,6 +540,7 @@ function PropertyPage({ isPublic = false }: PropertyPageProps) {
                 </button>
                 {showDownloadModal && (
                   <DownloadModal
+                    listingCaseId={listing.id}
                     mediaAssets={mediaAssets}
                     onClose={() => setShowDownloadModal(false)}
                   />
