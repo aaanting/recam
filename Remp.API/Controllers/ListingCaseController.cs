@@ -437,7 +437,7 @@ namespace Remp.API.Controllers
                 return NotFound("Listing case not found");
             }
 
-            var agent = _dbContext.Agents.FirstOrDefault(a => a.Id == assignAgentDto.AgentId);
+            var agent = FindCompanyAgent(assignAgentDto.AgentId, userId);
             if (agent == null)
             {
                 return NotFound("Agent not found");

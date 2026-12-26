@@ -37,11 +37,25 @@ export async function registerUser(
   return response;
 }
 
+function isTokenExpired(token: string) {
+  const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const { exp } = JSON.parse(atob(payload));
+
+  return exp * 1000 < Date.now();
+}
+
 export function checkToken() {
   const token = sessionStorage.getItem("token");
 
   if (!token) {
     throw new Error("Please sign in.");
+  }
+
+  if (isTokenExpired(token)) {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
+    window.location.href = "/login";
+    throw new Error("Login expired. Please sign in again.");
   }
 
   return token;
